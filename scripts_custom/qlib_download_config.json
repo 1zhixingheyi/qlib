@@ -1,0 +1,36 @@
+{
+  "download_time_ranges": {
+    "tick": {
+      "start_date": "20240601",
+      "end_date": "20241209",
+      "description": "Tick数据（最近6个月）"
+    },
+    "1m": {
+      "start_date": "20211209",
+      "end_date": "20241209",
+      "description": "1分钟数据（最近3年）"
+    },
+    "5m": {
+      "start_date": "20211209",
+      "end_date": "20241209",
+      "description": "5分钟数据（最近3年）"
+    },
+    "1d": {
+      "start_date": "20190101",
+      "end_date": "20241209",
+      "description": "日线数据（2019年后）"
+    }
+  },
+  "stock_pools": {
+    "csi300": "沪深300",
+    "csi500": "中证500",
+    "all": "全部A股"
+  },
+  "batch_size": 50,
+  "retry_times": 3,
+  "download_delay": 0.5,
+  "enable_incremental": true,
+  "data_validation": true,
+  "log_level": "INFO",
+  "data_dir": "qlib_data"
+}

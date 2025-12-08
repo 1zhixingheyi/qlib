@@ -1,0 +1,15 @@
+{
+  "download_periods": ["1d", "1m", "5m"],
+  "stock_lists": ["沪深A股", "上证A股", "深证A股"],
+  "start_date": "20200101",
+  "end_date": "20241231",
+  "batch_size": 50,
+  "enable_incremental": true,
+  "retry_times": 3,
+  "download_delay": 0.3,
+  "data_validation": true,
+  "log_level": "INFO",
+  "output_format": "qlib",
+  "compression": false,
+  "backup_existing": false
+}
