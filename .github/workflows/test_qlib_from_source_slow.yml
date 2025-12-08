@@ -2,9 +2,9 @@ name: Test qlib from source slow
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
@@ -21,36 +21,36 @@ jobs:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
 
     steps:
-    - name: Test qlib from source slow
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      - name: Test qlib from source slow
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
-      with:
-        python-version: ${{ matrix.python-version }}
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
 
-    - name: Set up Python tools
-      run: |
-        make dev
+      - name: Set up Python tools
+        run: |
+          make dev
 
-    - name: Downloads dependencies data
-      run: |
-        python scripts/get_data.py qlib_data --name qlib_data_simple --target_dir ~/.qlib/qlib_data/cn_data --interval 1d --region cn
+      - name: Downloads dependencies data
+        run: |
+          python scripts/get_data.py qlib_data --name qlib_data_simple --target_dir E:/Database/.qlib/qlib_data/cn_data --interval 1d --region cn
 
-    - name: Install Lightgbm for MacOS
-      if: ${{ matrix.os == 'macos-14' || matrix.os == 'macos-15' }}
-      run: |
-        brew update
-        brew install libomp || brew reinstall libomp
-        python -m pip install --no-binary=:all: lightgbm
+      - name: Install Lightgbm for MacOS
+        if: ${{ matrix.os == 'macos-14' || matrix.os == 'macos-15' }}
+        run: |
+          brew update
+          brew install libomp || brew reinstall libomp
+          python -m pip install --no-binary=:all: lightgbm
 
-    - name: Unit tests with Pytest
-      uses: nick-fields/retry@v2
-      with:
-        timeout_minutes: 240
-        max_attempts: 3
-        command: |
-          cd tests
-          python -m pytest . -m "slow" --durations=0
+      - name: Unit tests with Pytest
+        uses: nick-fields/retry@v2
+        with:
+          timeout_minutes: 240
+          max_attempts: 3
+          command: |
+            cd tests
+            python -m pytest . -m "slow" --durations=0
