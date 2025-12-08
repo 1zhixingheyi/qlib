@@ -19,7 +19,7 @@ The packaged docker runtime is hosted on dockerhub: https://hub.docker.com/repos
 User can download data in qlib bin format and use it directly: https://github.com/chenditc/investment_data/releases/latest
 ```bash
 wget https://github.com/chenditc/investment_data/releases/latest/download/qlib_bin.tar.gz
-tar -zxvf qlib_bin.tar.gz -C ~/.qlib/qlib_data/cn_data --strip-components=2
+tar -zxvf qlib_bin.tar.gz -C E:/Database/.qlib/qlib_data/cn_data --strip-components=2
 ```
 
 ### Option 2: Generate qlib data from dolthub
