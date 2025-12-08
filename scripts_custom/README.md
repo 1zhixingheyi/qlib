@@ -178,21 +178,21 @@ python qlib_compatible_downloader.py --market csi300 --period 1m
 
 #### 日线数据
 ```csv
-datetime,open,high,low,close,volume,instrument
+date,open,high,low,close,volume,instrument
 2024-01-01,10.0,10.5,9.8,10.5,1000000,000001.SZ
 2024-01-02,10.5,10.8,10.2,10.8,1200000,000001.SZ
 ```
 
 #### 分钟数据
 ```csv
-datetime,open,high,low,close,volume,instrument
+date,open,high,low,close,volume,instrument
 2024-01-01 09:30:00,10.0,10.2,9.9,10.1,50000,000001.SZ
 2024-01-01 09:31:00,10.1,10.3,10.0,10.2,60000,000001.SZ
 ```
 
 #### Tick数据
 ```csv
-datetime,price,volume,amount,instrument
+date,price,volume,amount,instrument
 2024-01-01 09:30:00,10.01,100,1001.0,000001.SZ
 2024-01-01 09:30:01,10.02,200,2004.0,000001.SZ
 ```
