@@ -1,6 +1,6 @@
 # https://github.com/github/gitignore/blob/master/Python.gitignore
 __pycache__/
-
+.claude/
 *.pyc
 *.pyd
 *.so
@@ -50,3 +50,4 @@ tags
 ./pretrain
 .idea/
 .aider*
+qlib_env/
