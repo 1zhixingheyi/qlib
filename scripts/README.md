@@ -26,7 +26,7 @@ python get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data_1m
 
 
 ```bash
-python get_data.py qlib_data --target_dir ~/.qlib/qlib_data/us_data --region us
+python get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/us_data --region us
 ```
 
 ### Download CN Simple Data
@@ -52,7 +52,7 @@ python get_data.py qlib_data --help
 ```python
 import qlib
 from qlib.config import REG_US
-provider_uri = "~/.qlib/qlib_data/us_data"  # target_dir
+provider_uri = "E:/Database/.qlib/qlib_data/us_data"  # target_dir
 qlib.init(provider_uri=provider_uri, region=REG_US)
 ```
 

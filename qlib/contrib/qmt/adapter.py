@@ -24,8 +24,8 @@ from qlib.backtest.executor import BaseExecutor
 from qlib.backtest.decision import BaseTradeDecision, Order, OrderDir
 from qlib.backtest.position import Position
 from qlib.backtest.account import Account
-from qlib.contrib.qmt.data_provider import QMTDataProvider
-from qlib.contrib.qmt.trader import QMTTrader, OrderType, OrderDirection
+from .data_provider import QMTDataProvider
+from .trader import QMTTrader, OrderType, OrderDirection
 from qlib.log import get_module_logger
 
 

@@ -1,0 +1,30 @@
+{
+  "stats": {
+    "total_stocks": 5,
+    "successful_downloads": 0,
+    "failed_downloads": 5,
+    "skipped_downloads": 0,
+    "start_time": "2025-12-09 11:27:04.355008",
+    "end_time": "2025-12-09 11:27:05.168063"
+  },
+  "results": {
+    "successful": [],
+    "failed": [
+      "601882.SH",
+      "603995.SH",
+      "688720.SH",
+      "601128.SH",
+      "600740.SH"
+    ],
+    "skipped": [],
+    "files_saved": []
+  },
+  "config": {
+    "connection_mode": "standard",
+    "data_dir": "D:\\国金QMT交易端模拟\\userdata_mini\\datadir",
+    "download_config": {
+      "default_periods": "1d",
+      "default_count": 100
+    }
+  }
+}

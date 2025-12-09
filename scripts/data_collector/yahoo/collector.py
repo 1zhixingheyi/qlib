@@ -788,9 +788,9 @@ class Run(BaseRun):
         Examples
         ---------
             # get daily data
-            $ python collector.py download_data --source_dir ~/.qlib/stock_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
+            $ python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
             # get 1m data
-            $ python collector.py download_data --source_dir ~/.qlib/stock_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1m
+            $ python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1m
         """
         if self.interval == "1d" and pd.Timestamp(end) > pd.Timestamp(datetime.datetime.now().strftime("%Y-%m-%d")):
             raise ValueError(f"end_date: {end} is greater than the current date.")
@@ -825,8 +825,8 @@ class Run(BaseRun):
 
         Examples
         ---------
-            $ python collector.py normalize_data --source_dir ~/.qlib/stock_data/source --normalize_dir ~/.qlib/stock_data/normalize --region cn --interval 1d
-            $ python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir ~/.qlib/stock_data/source_cn_1min --normalize_dir ~/.qlib/stock_data/normalize_cn_1min --region CN --interval 1min
+            $ python collector.py normalize_data --source_dir E:/Database/.qlib/stock_data/source --normalize_dir E:/Database/.qlib/stock_data/normalize --region cn --interval 1d
+            $ python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir E:/Database/.qlib/stock_data/source_cn_1min --normalize_dir E:/Database/.qlib/stock_data/normalize_cn_1min --region CN --interval 1min
         """
         if self.interval.lower() == "1min":
             if qlib_data_1d_dir is None or not Path(qlib_data_1d_dir).expanduser().exists():
@@ -867,7 +867,7 @@ class Run(BaseRun):
 
         Examples
         ---------
-            $ python collector.py normalize_data_1d_extend --old_qlib_dir E:/Database/.qlib/qlib_data/cn_data --source_dir ~/.qlib/stock_data/source --normalize_dir ~/.qlib/stock_data/normalize --region CN --interval 1d
+            $ python collector.py normalize_data_1d_extend --old_qlib_dir E:/Database/.qlib/qlib_data/cn_data --source_dir E:/Database/.qlib/stock_data/source --normalize_dir E:/Database/.qlib/stock_data/normalize --region CN --interval 1d
         """
         _class = getattr(self._cur_module, f"{self.normalize_class_name}Extend")
         yc = Normalize(
@@ -915,9 +915,9 @@ class Run(BaseRun):
         Examples
         ---------
             # get daily data
-            $ python collector.py download_today_data --source_dir ~/.qlib/stock_data/source --region CN --delay 0.1 --interval 1d
+            $ python collector.py download_today_data --source_dir E:/Database/.qlib/stock_data/source --region CN --delay 0.1 --interval 1d
             # get 1m data
-            $ python collector.py download_today_data --source_dir ~/.qlib/stock_data/source --region CN --delay 0.1 --interval 1m
+            $ python collector.py download_today_data --source_dir E:/Database/.qlib/stock_data/source --region CN --delay 0.1 --interval 1m
         """
         start = datetime.datetime.now().date()
         end = pd.Timestamp(start + pd.Timedelta(days=1)).date()

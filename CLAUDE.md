@@ -170,7 +170,7 @@ python -m pytest --cov=qlib tests/
 
 ### Environment Configuration | 环境配置
 - `qlib/contrib/config.py`: Default configurations | 默认配置
-- `~/.qlib/config.json`: User-specific overrides | 用户特定覆盖配置
+- `E:/Database/.qlib/config.json`: User-specific overrides | 用户特定覆盖配置
 - Environment variables for data paths and regions | 数据路径和区域的环境变量
 
 ## Performance Considerations | 性能考虑
@@ -254,7 +254,7 @@ qlib/
 
 ### Data Issues | 数据问题
 - Missing data files: Run data download scripts | 数据文件缺失：运行数据下载脚本
-- Corrupted cache: Clear `~/.qlib/` and rebuild | 缓存损坏：清理`~/.qlib/`并重建
+- Corrupted cache: Clear `E:/Database/.qlib/` and rebuild | 缓存损坏：清理`E:/Database/.qlib/`并重建
 - Memory issues: Use data chunking or reduce timeframe | 内存问题：使用数据分块或减少时间范围
 
 ### Performance Issues | 性能问题

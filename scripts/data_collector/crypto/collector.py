@@ -284,7 +284,7 @@ class Run(BaseRun):
         Examples
         ---------
             # get daily data
-            $ python collector.py download_data --source_dir ~/.qlib/crypto_data/source/1d --start 2015-01-01 --end 2021-11-30 --delay 1 --interval 1d
+            $ python collector.py download_data --source_dir E:/Database/.qlib/crypto_data/source/1d --start 2015-01-01 --end 2021-11-30 --delay 1 --interval 1d
         """
 
         super(Run, self).download_data(max_collector_count, delay, start, end, check_data_length, limit_nums)
@@ -301,7 +301,7 @@ class Run(BaseRun):
 
         Examples
         ---------
-            $ python collector.py normalize_data --source_dir ~/.qlib/crypto_data/source/1d --normalize_dir ~/.qlib/crypto_data/source/1d_nor --interval 1d --date_field_name date
+            $ python collector.py normalize_data --source_dir E:/Database/.qlib/crypto_data/source/1d --normalize_dir E:/Database/.qlib/crypto_data/source/1d_nor --interval 1d --date_field_name date
         """
         super(Run, self).normalize_data(date_field_name, symbol_field_name)
 

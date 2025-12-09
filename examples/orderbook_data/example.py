@@ -18,7 +18,7 @@ class TestClass(unittest.TestCase):
         """
         Configure for arctic
         """
-        provider_uri = "~/.qlib/qlib_data/yahoo_cn_1min"
+        provider_uri = "E:/Database/.qlib/qlib_data/yahoo_cn_1min"
         qlib.init(
             provider_uri=provider_uri,
             mem_cache_size_limit=1024**3 * 2,

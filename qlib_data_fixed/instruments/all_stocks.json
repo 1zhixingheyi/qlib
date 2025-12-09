@@ -1,0 +1,42 @@
+[
+  {
+    "instrument": "601882.SH",
+    "symbol": "601882",
+    "exchange": "SH",
+    "name": "601882.SH",
+    "sector": "A-share",
+    "market": "sh"
+  },
+  {
+    "instrument": "603995.SH",
+    "symbol": "603995",
+    "exchange": "SH",
+    "name": "603995.SH",
+    "sector": "A-share",
+    "market": "sh"
+  },
+  {
+    "instrument": "688720.SH",
+    "symbol": "688720",
+    "exchange": "SH",
+    "name": "688720.SH",
+    "sector": "A-share",
+    "market": "sh"
+  },
+  {
+    "instrument": "601128.SH",
+    "symbol": "601128",
+    "exchange": "SH",
+    "name": "601128.SH",
+    "sector": "A-share",
+    "market": "sh"
+  },
+  {
+    "instrument": "600740.SH",
+    "symbol": "600740",
+    "exchange": "SH",
+    "name": "600740.SH",
+    "sector": "A-share",
+    "market": "sh"
+  }
+]

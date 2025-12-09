@@ -49,7 +49,7 @@ pip install -r requirements.txt
     # cn 1min
     python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data_1min --region cn --interval 1min
     # us 1d
-    python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/us_data --region us --interval 1d
+    python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/us_data --region us --interval 1d
     ```
 
 ### Collector *YahooFinance* data to qlib
@@ -74,24 +74,24 @@ pip install -r requirements.txt
      - examples:
           ```bash
           # cn 1d data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/cn_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region CN
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/cn_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region CN
           # cn 1min data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/cn_data_1min --delay 1 --interval 1min --region CN
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/cn_data_1min --delay 1 --interval 1min --region CN
 
           # us 1d data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/us_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region US
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/us_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region US
           # us 1min data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/us_data_1min --delay 1 --interval 1min --region US
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/us_data_1min --delay 1 --interval 1min --region US
 
           # in 1d data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/in_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region IN
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/in_data --start 2020-01-01 --end 2020-12-31 --delay 1 --interval 1d --region IN
           # in 1min data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/in_data_1min --delay 1 --interval 1min --region IN
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/in_data_1min --delay 1 --interval 1min --region IN
 
           # br 1d data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/br_data --start 2003-01-03 --end 2022-03-01 --delay 1 --interval 1d --region BR
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/br_data --start 2003-01-03 --end 2022-03-01 --delay 1 --interval 1d --region BR
           # br 1min data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/br_data_1min --delay 1 --interval 1min --region BR
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/br_data_1min --delay 1 --interval 1min --region BR
           ```
   2. normalize data: `python scripts/data_collector/yahoo/collector.py normalize_data`
      
@@ -123,16 +123,16 @@ pip install -r requirements.txt
       - examples:
         ```bash
         # normalize 1d cn
-        python collector.py normalize_data --source_dir ~/.qlib/stock_data/source/cn_data --normalize_dir ~/.qlib/stock_data/source/cn_1d_nor --region CN --interval 1d
+        python collector.py normalize_data --source_dir E:/Database/.qlib/stock_data/source/cn_data --normalize_dir E:/Database/.qlib/stock_data/source/cn_1d_nor --region CN --interval 1d
 
         # normalize 1min cn
-        python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir ~/.qlib/stock_data/source/cn_data_1min --normalize_dir ~/.qlib/stock_data/source/cn_1min_nor --region CN --interval 1min
+        python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir E:/Database/.qlib/stock_data/source/cn_data_1min --normalize_dir E:/Database/.qlib/stock_data/source/cn_1min_nor --region CN --interval 1min
 
         # normalize 1d br
-        python scripts/data_collector/yahoo/collector.py normalize_data --source_dir ~/.qlib/stock_data/source/br_data --normalize_dir ~/.qlib/stock_data/source/br_1d_nor --region BR --interval 1d
+        python scripts/data_collector/yahoo/collector.py normalize_data --source_dir E:/Database/.qlib/stock_data/source/br_data --normalize_dir E:/Database/.qlib/stock_data/source/br_1d_nor --region BR --interval 1d
 
         # normalize 1min br
-        python collector.py normalize_data --qlib_data_1d_dir ~/.qlib/qlib_data/br_data --source_dir ~/.qlib/stock_data/source/br_data_1min --normalize_dir ~/.qlib/stock_data/source/br_1min_nor --region BR --interval 1min
+        python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/br_data --source_dir E:/Database/.qlib/stock_data/source/br_data_1min --normalize_dir E:/Database/.qlib/stock_data/source/br_1min_nor --region BR --interval 1min
         ```
   3. dump data: `python scripts/dump_bin.py dump_all`
     
@@ -153,9 +153,9 @@ pip install -r requirements.txt
      - examples:
        ```bash
        # dump 1d cn
-       python dump_bin.py dump_all --data_path ~/.qlib/stock_data/source/cn_1d_nor --qlib_dir E:/Database/.qlib/qlib_data/cn_data --freq day --exclude_fields date,symbol --file_suffix .csv
+       python dump_bin.py dump_all --data_path E:/Database/.qlib/stock_data/source/cn_1d_nor --qlib_dir E:/Database/.qlib/qlib_data/cn_data --freq day --exclude_fields date,symbol --file_suffix .csv
        # dump 1min cn
-       python dump_bin.py dump_all --data_path ~/.qlib/stock_data/source/cn_1min_nor --qlib_dir E:/Database/.qlib/qlib_data/cn_data_1min --freq 1min --exclude_fields date,symbol --file_suffix .csv
+       python dump_bin.py dump_all --data_path E:/Database/.qlib/stock_data/source/cn_1min_nor --qlib_dir E:/Database/.qlib/qlib_data/cn_data_1min --freq 1min --exclude_fields date,symbol --file_suffix .csv
        ```
 
 ### Automatic update of daily frequency data(from yahoo finance)
@@ -211,11 +211,11 @@ pip install -r requirements.txt
   # df = D.features(D.instruments("all"), ["$close"], freq="1min")
 
   # 1d data us
-  qlib.init(provider_uri="~/.qlib/qlib_data/us_data", region="us")
+  qlib.init(provider_uri="E:/Database/.qlib/qlib_data/us_data", region="us")
   df = D.features(D.instruments("all"), ["$close"], freq="day")
 
   # 1min data us
-  qlib.init(provider_uri="~/.qlib/qlib_data/us_data_1min", region="cn")
+  qlib.init(provider_uri="E:/Database/.qlib/qlib_data/us_data_1min", region="cn")
   inst = D.list_instruments(D.instruments("all"), freq="1min", as_list=True)
   # get 100 symbols
   df = D.features(inst[:100], ["$close"], freq="1min")
