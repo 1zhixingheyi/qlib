@@ -1,0 +1,36 @@
+@startuml
+!theme plain
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 14
+
+title 测试PlantUML语法解析
+
+' 测试1: 基本方括号语法
+[简单组件] as Test1
+
+' 测试2: component语法（可能有问题）
+component "复杂组件" as Test2 {
+    +属性1
+    +属性2
+}
+
+' 测试3: interface语法
+interface "测试接口" as Test3 {
+    +method1()
+    +method2()
+}
+
+' 测试4: 混合使用
+frame "测试容器" #LightBlue {
+    [内部组件1] as Inner1
+    component "内部组件2" as Inner2 {
+        +test
+    }
+}
+
+Test1 --> Test2
+Test2 --> Test3
+Test3 --> Inner1
+Inner1 --> Inner2
+
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+' 最小错误案例：状态冲突
+skinparam defaultFontName "Microsoft YaHei"
+
+' 这个会失败：状态机冲突
+[组件A] as A
+component "组件B" as B {
+    +属性
+}
+
+A --> B
+
+@enduml
+
+---
+' 分割线：下面是正确的做法
+
+@startuml
+' 正确做法：统一语法状态
+skinparam defaultFontName "Microsoft YaHei"
+
+' 统一使用方括号语法，避免状态冲突
+[组件A] as A
+[组件B] as B
+
+A --> B
+
+@enduml
