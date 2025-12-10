@@ -1,0 +1,9 @@
+2025-12-11 00:34:21,147 - QMTComprehensiveDownloader - WARNING - ⚠️  xtquant库未安装，将使用模拟模式
+2025-12-11 00:34:21,147 - QMTComprehensiveDownloader - INFO - 📋 开始获取股票基础信息:
+2025-12-11 00:34:21,147 - QMTComprehensiveDownloader - INFO -    - 股票: ['000001.SZ', '600036.SH', '002415.SZ']
+2025-12-11 00:34:21,147 - QMTComprehensiveDownloader - INFO -    - 信息字段: ['name', 'industry', 'market', 'list_date', 'total_shares', 'float_shares', 'market_cap', 'pe_ttm', 'pb', 'dividend_yield']
+2025-12-11 00:34:21,147 - QMTComprehensiveDownloader - INFO - 🎭 演示模式：生成模拟股票信息
+2025-12-11 00:34:21,150 - QMTComprehensiveDownloader - INFO -    ✅ 000001.SZ: 模拟基础信息已保存 → qmt_downloads\stock_info\000001.SZ_info_demo.json
+2025-12-11 00:34:21,150 - QMTComprehensiveDownloader - INFO -    ✅ 600036.SH: 模拟基础信息已保存 → qmt_downloads\stock_info\600036.SH_info_demo.json
+2025-12-11 00:34:21,150 - QMTComprehensiveDownloader - INFO -    ✅ 002415.SZ: 模拟基础信息已保存 → qmt_downloads\stock_info\002415.SZ_info_demo.json
+2025-12-11 00:34:21,152 - QMTComprehensiveDownloader - INFO - 📝 程序结束

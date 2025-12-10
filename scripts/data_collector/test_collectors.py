@@ -144,7 +144,7 @@ class CollectorTester:
 
             # 测试导入收集器
             try:
-                from tushare.collector import TushareCollector
+                from tushare_collector.collector import TushareCollector
                 print("✅ Tushare收集器模块导入成功")
             except ImportError as e:
                 print("❌ Tushare收集器模块导入失败")

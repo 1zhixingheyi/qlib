@@ -1,0 +1,62 @@
+[
+  {
+    "name": "stock_zh_a_spot",
+    "category": "stock_realtime",
+    "records": 5456,
+    "duration": "56.31秒"
+  },
+  {
+    "name": "index_stock_cons",
+    "category": "index_data",
+    "records": 40,
+    "duration": "0.73秒"
+  },
+  {
+    "name": "macro_china_gdp",
+    "category": "macro_economic",
+    "records": 79,
+    "duration": "0.94秒"
+  },
+  {
+    "name": "macro_china_cpi",
+    "category": "macro_economic",
+    "records": 215,
+    "duration": "0.21秒"
+  },
+  {
+    "name": "macro_china_pmi",
+    "category": "macro_economic",
+    "records": 215,
+    "duration": "0.15秒"
+  },
+  {
+    "name": "macro_china_money_supply",
+    "category": "macro_economic",
+    "records": 214,
+    "duration": "0.15秒"
+  },
+  {
+    "name": "macro_china_ppi",
+    "category": "macro_economic",
+    "records": 239,
+    "duration": "0.75秒"
+  },
+  {
+    "name": "fx_spot_quote",
+    "category": "forex_data",
+    "records": 25,
+    "duration": "0.47秒"
+  },
+  {
+    "name": "stock_us_spot",
+    "category": "hk_us_stocks",
+    "records": 16580,
+    "duration": "359.44秒"
+  },
+  {
+    "name": "fund_etf_fund_info_em",
+    "category": "fund_data",
+    "records": 784,
+    "duration": "7.55秒"
+  }
+]

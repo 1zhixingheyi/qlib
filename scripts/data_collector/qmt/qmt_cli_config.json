@@ -1,0 +1,213 @@
+{
+  "version": "1.0.0",
+  "description": "QMT全能下载器配置文件",
+  "author": "Claude Code AI",
+  "last_updated": "2025-12-11",
+
+  "global_settings": {
+    "default_output_dir": "qmt_downloads",
+    "max_workers": 4,
+    "request_delay": 0.2,
+    "save_format": "csv",
+    "enable_validation": true,
+    "log_level": "INFO",
+    "demo_mode": false
+  },
+
+  "data_sources": {
+    "qmt_path": "D:/QMT/userdata_mini",
+    "session_id_range": [100000, 999999],
+    "connection_timeout": 30,
+    "retry_attempts": 3,
+    "retry_delay": 1.0
+  },
+
+  "task_templates": {
+    "stock_basic_info": {
+      "symbols": ["000001.SZ", "000002.SZ", "600000.SH", "600036.SH", "000858.SZ"],
+      "info_fields": ["name", "industry", "market", "list_date", "total_shares", "market_cap", "pe_ttm", "pb"],
+      "output_dir": "stock_info",
+      "save_format": "json"
+    },
+
+    "kline_daily": {
+      "symbols": ["000001.SZ", "000002.SZ", "600000.SH", "600036.SH", "000858.SZ"],
+      "frequency": "1d",
+      "days": 30,
+      "dividend_type": "front",
+      "output_dir": "kline/daily"
+    },
+
+    "kline_minute": {
+      "symbols": ["000001.SZ", "600036.SH"],
+      "frequency": "5m",
+      "days": 7,
+      "output_dir": "kline/minute"
+    },
+
+    "realtime_monitoring": {
+      "symbols": ["000001.SZ", "600036.SH"],
+      "monitor_duration": 300,
+      "update_interval": 5,
+      "subscribe_level2": false,
+      "output_dir": "realtime"
+    },
+
+    "financial_data": {
+      "symbols": ["000001.SZ", "000002.SZ", "600036.SH"],
+      "report_type": "annual",
+      "start_year": 2020,
+      "end_year": 2024,
+      "data_fields": ["revenue", "net_profit", "total_assets", "eps", "roe", "roa"],
+      "output_dir": "financial"
+    },
+
+    "comprehensive_auto": {
+      "symbols": ["000001.SZ", "600036.SH"],
+      "include_modules": ["stock_info", "kline", "realtime", "financial"],
+      "kline_frequencies": ["1d", "1h", "5m"],
+      "output_dir": "auto_comprehensive"
+    }
+  },
+
+  "futures_config": {
+    "exchanges": ["SHFE", "DCE", "CZCE", "INE"],
+    "default_contracts": {
+      "SHFE": ["cu2401", "au2401", "ag2401"],
+      "DCE": ["m2401", "c2401", "i2401"],
+      "CZCE": ["CF401", "SR401", "TA401"],
+      "INE": ["sc2401", "lu2401"]
+    },
+    "data_types": ["kline", "tick", "instrument"],
+    "frequencies": ["1m", "5m", "15m", "1h", "1d"]
+  },
+
+  "options_config": {
+    "default_underlyings": ["000300.SH", "000016.SH", "000905.SH"],
+    "option_types": ["call", "put", "all"],
+    "strike_range": [0.8, 1.2],
+    "data_types": ["quote", "greeks", "volume", "chain"]
+  },
+
+  "sector_config": {
+    "major_sectors": {
+      "industry": ["银行", "地产", "科技", "消费", "医药", "新能源"],
+      "concept": ["人工智能", "5G", "芯片", "新能源车", "碳中和"],
+      "region": ["上海", "深圳", "北京", "广州", "杭州"]
+    },
+    "data_types": ["stocks", "performance", "stats", "classification"]
+  },
+
+  "index_config": {
+    "major_indices": {
+      "broad": ["000001.SH", "399001.SZ"],
+      "sector": ["000300.SH", "000905.SH", "000016.SH"],
+      "style": ["000378.SH", "000932.SH"],
+      "growth": ["399006.SZ", "399376.SZ"]
+    },
+    "include_components": true,
+    "frequencies": ["1d", "1h", "5m"]
+  },
+
+  "risk_control": {
+    "max_order_value": 1000000,
+    "max_daily_loss": 50000,
+    "max_position_ratio": 0.3,
+    "min_order_interval": 1.0,
+    "enable_position_limit": true,
+    "max_single_stock_ratio": 0.1
+  },
+
+  "trading_accounts": [
+    {
+      "account_id": "123456789",
+      "account_type": "STOCK",
+      "account_name": "主账户",
+      "enabled": true,
+      "max_order_value": 500000
+    },
+    {
+      "account_id": "987654321",
+      "account_type": "CREDIT",
+      "account_name": "两融账户",
+      "enabled": false,
+      "max_order_value": 1000000
+    }
+  ],
+
+  "notification_settings": {
+    "enable_email": false,
+    "email_recipients": [],
+    "enable_webhook": false,
+    "webhook_url": "",
+    "error_threshold": 10,
+    "success_threshold": 100
+  },
+
+  "schedule_tasks": {
+    "daily_update": {
+      "enabled": false,
+      "time": "09:00",
+      "tasks": ["kline_1d", "stock_info", "financial"]
+    },
+    "hourly_update": {
+      "enabled": false,
+      "interval": 60,
+      "tasks": ["realtime_monitor"]
+    },
+    "weekly_update": {
+      "enabled": false,
+      "day": "sunday",
+      "time": "18:00",
+      "tasks": ["comprehensive_auto", "sector_performance"]
+    }
+  },
+
+  "data_quality": {
+    "enable_validation": true,
+    "price_range_check": true,
+    "volume_anomaly_check": true,
+    "missing_data_threshold": 0.1,
+    "price_deviation_threshold": 0.05,
+    "auto_clean": true
+  },
+
+  "performance_settings": {
+    "batch_size": 20,
+    "cache_enabled": true,
+    "cache_duration": 3600,
+    "parallel_download": true,
+    "compression_enabled": false,
+    "memory_limit": "1GB"
+  },
+
+  "export_formats": {
+    "csv": {
+      "enabled": true,
+      "encoding": "utf-8",
+      "include_index": false
+    },
+    "excel": {
+      "enabled": true,
+      "sheet_name": "data",
+      "include_format": true
+    },
+    "json": {
+      "enabled": true,
+      "pretty_print": true,
+      "ensure_ascii": false
+    },
+    "parquet": {
+      "enabled": false,
+      "compression": "snappy"
+    }
+  },
+
+  "debug_settings": {
+    "enable_debug_log": false,
+    "log_requests": false,
+    "log_responses": false,
+    "save_raw_data": false,
+    "performance_monitoring": false
+  }
+}

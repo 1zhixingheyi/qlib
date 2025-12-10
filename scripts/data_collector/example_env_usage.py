@@ -64,7 +64,7 @@ def test_tushare_collector():
     print("=" * 60)
 
     try:
-        from tushare.collector import TushareCollector
+        from tushare_collector.collector import TushareCollector
 
         # 使用环境变量配置创建收集器
         collector = TushareCollector(save_dir="default")  # 从环境变量读取配置
@@ -125,7 +125,7 @@ tushare_token = config.get('TUSHARE_TOKEN')
 qmt_path = config.get_path('QMT_INSTALL_PATH')
 
 # 2. 创建Tushare收集器（自动读取环境变量）
-from tushare.collector import TushareCollector
+from tushare_collector.collector import TushareCollector
 
 # 使用默认配置（从.env读取）
 collector = TushareCollector(save_dir="default")

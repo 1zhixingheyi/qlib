@@ -1,0 +1,6 @@
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - WARNING - ⚠️  xtquant库未安装，将使用模拟模式
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - INFO - 📡 开始实时行情监控:
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - INFO -    - 监控股票: ['000001.SZ']
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - INFO -    - 监控时长: 8 秒
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - INFO -    - 更新间隔: 3 秒
+2025-12-11 00:34:32,655 - QMTComprehensiveDownloader - INFO - 🎭 演示模式：生成模拟实时数据

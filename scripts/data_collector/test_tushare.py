@@ -31,7 +31,7 @@ def test_tushare_collector():
         print(f"   - 每分钟积分限制: {tushare_config.get('points_per_minute', 200)}")
 
         # 尝试导入Tushare收集器
-        from tushare.collector import TushareCollector
+        from tushare_collector.collector import TushareCollector
         print("✅ Tushare收集器导入成功")
 
         # 测试收集器类创建（使用环境变量）
@@ -112,7 +112,7 @@ def test_tushare_token_configuration():
 
     try:
         from config_manager import get_config_manager
-        from tushare.collector import TushareCollector
+        from tushare_collector.collector import TushareCollector
 
         # 检查环境变量配置
         config = get_config_manager()

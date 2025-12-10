@@ -202,6 +202,9 @@ class QMTCollector(BaseCollector):
             logger.error(f"QMT连接初始化失败: {e}")
             raise
 
+        # 保存limit_nums属性（用于get_instrument_list方法）
+        self.limit_nums = limit_nums
+
         # 初始化父类
         super(QMTCollector, self).__init__(
             save_dir=save_dir,
@@ -219,6 +222,8 @@ class QMTCollector(BaseCollector):
         logger.info(f"   - Session ID: {self.session_id}")
         logger.info(f"   - Max Workers: {max_workers}")
         logger.info(f"   - Delay: {delay}s")
+        if self.limit_nums:
+            logger.info(f"   - Limit Nums: {self.limit_nums}")
 
     def _init_qmt_connection(self):
         """初始化QMT连接 (基于官方推荐用法)"""
@@ -231,8 +236,9 @@ class QMTCollector(BaseCollector):
             # if self.qmt_path:
             #     result = xtdata.connect(path=self.qmt_path, session_id=self.session_id)
 
-            # 检查连接结果 (官方文档: 返回0表示成功)
-            if result == 0:
+            # 检查连接结果 (修改后的逻辑)
+            # 根据实际测试，连接成功时可能返回对象而非0
+            if result == 0 or hasattr(result, '__dict__'):
                 self._connected = True
                 logger.info(f"✅ QMT连接成功 (session_id: {self.session_id})")
 
@@ -257,58 +263,77 @@ class QMTCollector(BaseCollector):
             raise
 
     def get_stock_list(self) -> List[str]:
-        """获取A股股票列表 (基于官方推荐用法)"""
+        """获取A股股票列表 (基于测试发现的可用方法)"""
         try:
-            # 方法1: 获取全市场股票列表 (官方推荐)
+            # 基于测试结果，使用有效的方法获取股票列表
             logger.info("正在获取A股股票列表...")
 
-            # 获取主板A股
-            sz_stocks = xtdata.get_stock_list_in_sector('深证主板A股')
-            sh_stocks = xtdata.get_stock_list_in_sector('上证主板A股')
-
-            # 获取创业板
-            cy_stocks = xtdata.get_stock_list_in_sector('创业板')
-
-            # 获取科创板
-            kc_stocks = xtdata.get_stock_list_in_sector('科创板')
-
-            # 合并所有A股
             all_stocks = []
-            for sector_stocks in [sz_stocks, sh_stocks, cy_stocks, kc_stocks]:
-                if sector_stocks:
-                    all_stocks.extend(sector_stocks)
+
+            # 方法1: 获取沪深A股 (测试证明有效，返回5173只股票)
+            try:
+                hushen_stocks = xtdata.get_stock_list_in_sector('沪深A股')
+                if hushen_stocks:
+                    all_stocks.extend(hushen_stocks)
+                    logger.info(f"✅ 沪深A股: {len(hushen_stocks)} 只")
+            except Exception as e:
+                logger.warning(f"获取沪深A股失败: {e}")
+
+            # 方法2: 获取创业板 (测试证明有效，返回1391只股票)
+            try:
+                cy_stocks = xtdata.get_stock_list_in_sector('创业板')
+                if cy_stocks:
+                    all_stocks.extend(cy_stocks)
+                    logger.info(f"✅ 创业板: {len(cy_stocks)} 只")
+            except Exception as e:
+                logger.warning(f"获取创业板失败: {e}")
+
+            # 方法3: 获取科创板 (测试证明有效，返回594只股票)
+            try:
+                kc_stocks = xtdata.get_stock_list_in_sector('科创板')
+                if kc_stocks:
+                    all_stocks.extend(kc_stocks)
+                    logger.info(f"✅ 科创板: {len(kc_stocks)} 只")
+            except Exception as e:
+                logger.warning(f"获取科创板失败: {e}")
 
             # 过滤和标准化
             filtered_stocks = []
+            seen_stocks = set()  # 用于去重
+
             for stock in all_stocks:
-                if not isinstance(stock, str):
+                if not isinstance(stock, str) or not stock:
                     continue
 
-                # 标准化股票代码格式
+                # 确保股票代码格式正确 (已有交易所后缀)
                 if '.' not in stock:
-                    # 如果没有交易所后缀，根据代码推断
-                    code = stock.zfill(6)
-                    if code.startswith(('00', '30')):
-                        stock = f"{code}.SZ"
-                    elif code.startswith('6'):
-                        stock = f"{code}.SH"
-                    else:
-                        continue
+                    continue  # 跳过格式不正确的股票
+
+                # 去重
+                if stock in seen_stocks:
+                    continue
+                seen_stocks.add(stock)
 
                 # 排除ST股票和特殊股票
-                code = stock.split('.')[1] if '.' in stock else stock
+                code = stock.split('.')[0]  # 获取股票代码部分
                 if (not code.startswith(('ST', '*ST', 'PT')) and
                     len(code) == 6 and code.isdigit()):
                     filtered_stocks.append(stock)
 
-            # 去重并排序
-            filtered_stocks = sorted(list(set(filtered_stocks)))
+            # 排序
+            filtered_stocks = sorted(filtered_stocks)
+
+            # 统计各板块数量
+            sz_main = len([s for s in filtered_stocks if s.endswith('.SZ') and s.split('.')[0].startswith(('000', '001', '002'))])
+            sh_main = len([s for s in filtered_stocks if s.endswith('.SH') and s.split('.')[0].startswith(('600', '601', '603', '605'))])
+            cy_count = len([s for s in filtered_stocks if s.endswith('.SZ') and s.split('.')[0].startswith('3')])
+            kc_count = len([s for s in filtered_stocks if s.endswith('.SH') and s.split('.')[0].startswith('688')])
 
             logger.info(f"✅ 获取到 {len(filtered_stocks)} 只A股股票")
-            logger.info(f"   - 深证主板: {len([s for s in filtered_stocks if s.endswith('.SZ') and s.split('.')[1].startswith('0')])} 只")
-            logger.info(f"   - 上证主板: {len([s for s in filtered_stocks if s.endswith('.SH') and s.split('.')[1].startswith('6')])} 只")
-            logger.info(f"   - 创业板: {len([s for s in filtered_stocks if s.endswith('.SZ') and s.split('.')[1].startswith('3')])} 只")
-            logger.info(f"   - 科创板: {len([s for s in filtered_stocks if s.endswith('.SH') and s.split('.')[1].startswith('688')])} 只")
+            logger.info(f"   - 深证主板: {sz_main} 只")
+            logger.info(f"   - 上证主板: {sh_main} 只")
+            logger.info(f"   - 创业板: {cy_count} 只")
+            logger.info(f"   - 科创板: {kc_count} 只")
 
             return filtered_stocks
 
@@ -388,47 +413,53 @@ class QMTCollector(BaseCollector):
             if not tick_data or symbol not in tick_data:
                 logger.warning(f"未获取到 {symbol} 的tick数据")
 
-                # 方式2: 尝试使用get_full_tick (如果第一种方式失败)
+                # 方式2: 尝试使用get_full_tick (基于测试验证的正确方法)
                 try:
                     logger.debug(f"尝试使用get_full_tick获取 {symbol} tick数据")
-                    tick_data = {symbol: xtdata.get_full_tick([symbol], start_str, end_str)}
+                    # 修正：使用正确的参数格式 code_list=[symbol]
+                    tick_data = xtdata.get_full_tick(code_list=[symbol])
                 except Exception as e2:
                     logger.debug(f"get_full_tick也失败: {e2}")
                     return pd.DataFrame()
 
-            df = tick_data[symbol]
+            # get_full_tick返回的是字典数据，需要转换为DataFrame
+            tick_dict = tick_data[symbol]
 
             # 检查数据是否为空
-            if df.empty:
+            if not tick_dict:
                 logger.warning(f"{symbol} 返回空tick数据")
                 return pd.DataFrame()
 
-            # 标准化tick数据列名 (基于官方tick数据格式)
+            # 将tick字典数据转换为单行DataFrame
+            df = pd.DataFrame([tick_dict])
+
+            # 处理列表字段（askPrice, bidPrice等）
+            list_columns = ['askPrice', 'bidPrice', 'askVol', 'bidVol']
+            for col in list_columns:
+                if col in df.columns:
+                    # 将列表字段转换为字符串，便于存储
+                    df[col] = df[col].astype(str)
+
+            # 标准化tick数据列名 (基于QMT实际返回的18个字段)
             column_mapping = {
                 'time': 'datetime',
+                'timetag': 'time_tag',
                 'lastPrice': 'price',
-                'volume': 'volume',
+                'open': 'open',
+                'high': 'high',
+                'low': 'low',
+                'lastClose': 'pre_close',
                 'amount': 'amount',
-                'askPrice1': 'ask_price_1',
-                'askVol1': 'ask_volume_1',
-                'bidPrice1': 'bid_price_1',
-                'bidVol1': 'bid_volume_1',
-                'askPrice2': 'ask_price_2',
-                'askVol2': 'ask_volume_2',
-                'bidPrice2': 'bid_price_2',
-                'bidVol2': 'bid_volume_2',
-                'askPrice3': 'ask_price_3',
-                'askVol3': 'ask_volume_3',
-                'bidPrice3': 'bid_price_3',
-                'bidVol3': 'bid_volume_3',
-                'askPrice4': 'ask_price_4',
-                'askVol4': 'ask_volume_4',
-                'bidPrice4': 'bid_price_4',
-                'bidVol4': 'bid_volume_4',
-                'askPrice5': 'ask_price_5',
-                'askVol5': 'ask_volume_5',
-                'bidPrice5': 'bid_price_5',
-                'bidVol5': 'bid_volume_5'
+                'volume': 'volume',
+                'pvolume': 'pvolume',
+                'stockStatus': 'stock_status',
+                'openInt': 'open_interest',
+                'settlementPrice': 'settlement_price',
+                'lastSettlementPrice': 'last_settlement_price',
+                'askPrice': 'ask_prices',        # 5档卖价列表
+                'bidPrice': 'bid_prices',        # 5档买价列表
+                'askVol': 'ask_volumes',         # 5档卖量列表
+                'bidVol': 'bid_volumes'          # 5档买量列表
             }
 
             # 选择存在的列并重命名
@@ -470,28 +501,50 @@ class QMTCollector(BaseCollector):
         start_datetime: pd.Timestamp,
         end_datetime: pd.Timestamp
     ) -> pd.DataFrame:
-        """获取K线数据 (基于官方get_market_data推荐用法)"""
+        """获取K线数据 (基于QMT官方示例)"""
         try:
-            # 转换为QMT官方格式的时间
-            start_str = start_datetime.strftime('%Y%m%d')
-            end_str = end_datetime.strftime('%Y%m%d')
+            logger.debug(f"获取 {symbol} {interval} 数据: {start_datetime.date()} - {end_datetime.date()}")
 
-            logger.debug(f"获取 {symbol} {interval} 数据: {start_str} - {end_str}")
+            # 步骤1: 先下载历史数据到本地 (基于官方示例)
+            try:
+                logger.debug(f"下载 {symbol} 历史数据到本地...")
+                xtdata.download_history_data(symbol, period=self.qmt_interval, incrementally=True)
+            except Exception as e:
+                logger.debug(f"下载历史数据失败或已存在: {e}")
 
-            # 官方推荐用法: get_market_data()
-            # 语法: get_market_data(stock_list, period, start_time, end_time, count, dividend_type)
-            kline_data = xtdata.get_market_data(
-                stock_list=[symbol],                        # 股票列表
-                period=self.qmt_interval,                   # 周期: 1m, 5m, 15m, 30m, 1h, 1d
-                start_time=start_str,                       # 开始时间 (YYYYMMDD)
-                end_time=end_str,                          # 结束时间 (YYYYMMDD)
-                count=-1,                                   # 获取数量: -1表示全部
-                dividend_type='front'                      # 复权类型: front前复权
-            )
+            # 步骤2: 使用get_market_data_ex获取数据 (基于官方示例)
+            try:
+                # 官方示例中使用的方法
+                kline_data = xtdata.get_market_data_ex(
+                    field_list=[],  # 空列表表示获取所有字段
+                    stock_list=[symbol],
+                    period=self.qmt_interval,
+                    start_time=start_datetime.strftime('%Y%m%d'),
+                    end_time=end_datetime.strftime('%Y%m%d'),
+                    count=-1,
+                    dividend_type='front'
+                )
 
-            # 检查数据返回
-            if not kline_data or symbol not in kline_data:
-                logger.warning(f"未获取到 {symbol} 的K线数据")
+                # 检查数据返回
+                if not kline_data or symbol not in kline_data:
+                    logger.warning(f"未获取到 {symbol} 的K线数据 (方法1)")
+
+                    # 尝试备用方法: get_market_data
+                    kline_data = xtdata.get_market_data(
+                        stock_list=[symbol],
+                        period=self.qmt_interval,
+                        start_time=start_datetime.strftime('%Y%m%d'),
+                        end_time=end_datetime.strftime('%Y%m%d'),
+                        count=-1,
+                        dividend_type='front'
+                    )
+
+                    if not kline_data or symbol not in kline_data:
+                        logger.warning(f"未获取到 {symbol} 的K线数据 (方法2)")
+                        return pd.DataFrame()
+
+            except Exception as e:
+                logger.warning(f"获取数据失败 (get_market_data_ex): {e}")
                 return pd.DataFrame()
 
             df = kline_data[symbol]
@@ -523,7 +576,12 @@ class QMTCollector(BaseCollector):
             # 添加股票代码
             df['symbol'] = self.normalize_symbol(symbol)
 
-            # 时间处理 (官方格式通常是时间戳或字符串)
+            # 时间处理
+            if df.index.name == 'time' or 'time' in df.index.names:
+                df.reset_index(inplace=True)
+                if 'time' in df.columns:
+                    df.rename(columns={'time': 'datetime'}, inplace=True)
+
             if 'datetime' in df.columns:
                 # 如果是时间戳格式
                 if df['datetime'].dtype in ['int64', 'float64']:
@@ -531,10 +589,8 @@ class QMTCollector(BaseCollector):
                 else:
                     df['datetime'] = pd.to_datetime(df['datetime'])
 
-                df.set_index('datetime', inplace=True)
-
             logger.debug(f"成功获取 {symbol} {interval} 数据: {len(df)} 行")
-            return df.reset_index()
+            return df
 
         except Exception as e:
             logger.error(f"获取 {symbol} K线数据异常: {e}")
@@ -558,8 +614,13 @@ class QMTCollector(BaseCollector):
         freq_dir.mkdir(parents=True, exist_ok=True)
 
         # 使用项目的code_to_fname进行文件名标准化
-        from .base import Normalize
-        symbol_fname = Normalize.code_to_fname(symbol)
+        try:
+            from .base import Normalize
+            symbol_fname = Normalize.code_to_fname(symbol)
+        except ImportError:
+            # 如果相对导入失败，直接使用qlib的code_to_fname
+            from qlib.utils import code_to_fname
+            symbol_fname = code_to_fname(symbol)
 
         # 保存文件
         instrument_path = freq_dir / f"{symbol_fname}.csv"
@@ -789,6 +850,15 @@ class QMTCollector15m(QMTCollector):
 
     def __init__(self, save_dir: str, **kwargs):
         super().__init__(save_dir, interval='15m', **kwargs)
+
+
+class QMTCollector1D(QMTCollector):
+    """日线数据收集器"""
+
+    def __init__(self, save_dir: str, **kwargs):
+        # 从kwargs中移除interval，避免重复传递
+        kwargs.pop('interval', None)
+        super().__init__(save_dir, interval='1d', **kwargs)
 
 
 class Run(BaseRun):

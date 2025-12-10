@@ -236,9 +236,13 @@ def skip_if_qmt_unavailable():
         import xtquant.xtdata as xtdata
         # 尝试连接QMT
         result = xtdata.connect()
-        if result != 0:
+        # QMT连接成功时返回API客户端对象，失败时可能返回None或抛出异常
+        if result is None:
             pytest.skip("QMT连接失败，跳过QMT相关测试", allow_module_level=True)
+        # 连接成功，可以继续执行测试
     except ImportError:
         pytest.skip("QMT模块不可用，跳过QMT相关测试", allow_module_level=True)
-    except Exception:
+    except Exception as e:
+        # 如果连接过程中出现其他异常，也跳过测试
+        print(f"QMT连接检查异常: {e}")
         pytest.skip("QMT环境检查失败，跳过QMT相关测试", allow_module_level=True)

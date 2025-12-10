@@ -1,0 +1,10 @@
+2025-12-11 00:36:38,153 - QMTComprehensiveDownloader - WARNING - ⚠️  QMT数据连接状态: <xtquant.datacenter.IPythonApiClient object at 0x0000015B5F5586B0>
+2025-12-11 00:36:38,219 - QMTComprehensiveDownloader - INFO - ✅ QMT收集器初始化成功
+2025-12-11 00:36:38,290 - QMTComprehensiveDownloader - INFO - ℹ️  QMT交易连接未建立（不影响数据下载功能）
+2025-12-11 00:36:38,291 - QMTComprehensiveDownloader - INFO - 📈 开始下载K线数据:
+2025-12-11 00:36:38,291 - QMTComprehensiveDownloader - INFO -    - 股票: ['000001.SZ']
+2025-12-11 00:36:38,291 - QMTComprehensiveDownloader - INFO -    - 频率: 1d
+2025-12-11 00:36:38,292 - QMTComprehensiveDownloader - INFO -    - 时间范围: 3 天
+2025-12-11 00:36:38,292 - QMTComprehensiveDownloader - INFO -    📥 下载 000001.SZ 1d 数据...
+2025-12-11 00:36:38,377 - QMTComprehensiveDownloader - INFO -    ✅ 000001.SZ: 3 条记录 → qmt_downloads\kline\1d\000001.SZ_1d_latest_latest.csv
+2025-12-11 00:36:38,578 - QMTComprehensiveDownloader - INFO - 📝 程序结束
