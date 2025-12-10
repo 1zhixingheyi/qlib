@@ -1,0 +1,149 @@
+name: AKShare Data Collector Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'scripts/data_collector/akshare/**'
+      - 'scripts/data_collector/tests/akshare/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'scripts/data_collector/akshare/**'
+      - 'scripts/data_collector/tests/akshare/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.9, 3.10, 3.11, 3.12]
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v3
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest pytest-cov pytest-xdist pytest-benchmark
+        pip install pandas numpy loguru
+        pip install akshare
+        pip install fire psutil
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Run AKShare unit tests
+      run: |
+        cd scripts/data_collector/tests
+        python -m pytest akshare/test_collector_unit.py akshare/test_collector_comprehensive.py -m "unit" -v --tb=short --junitxml=unit-test-results.xml
+
+    - name: Run AKShare integration tests (non-network)
+      run: |
+        cd scripts/data_collector/tests
+        python -m pytest akshare/test_collector_comprehensive.py -m "integration and not network and not slow" -v --tb=short --junitxml=integration-test-results.xml
+
+    - name: Run AKShare performance tests
+      run: |
+        cd scripts/data_collector/tests
+        python -m pytest akshare/test_performance_benchmark.py -m "performance" -v --tb=short --benchmark-only --benchmark-json=benchmark-results.json || true
+
+    - name: Generate coverage report
+      run: |
+        cd scripts/data_collector/tests
+        python -m pytest akshare/ --cov=scripts.data_collector.akshare --cov-report=xml --cov-report=html --cov-report=term-missing --cov-fail-under=70 || true
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./scripts/data_collector/tests/coverage.xml
+        flags: akshare
+        name: akshare-coverage
+        fail_ci_if_error: false
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: akshare-test-results-python${{ matrix.python-version }}
+        path: |
+          scripts/data_collector/tests/unit-test-results.xml
+          scripts/data_collector/tests/integration-test-results.xml
+          scripts/data_collector/tests/benchmark-results.json
+          scripts/data_collector/tests/htmlcov/
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v3
+      with:
+        python-version: 3.11
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 black isort mypy
+        pip install pandas numpy loguru
+
+    - name: Lint with flake8
+      run: |
+        cd scripts/data_collector
+        flake8 akshare/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 akshare/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+    - name: Check code formatting with black
+      run: |
+        cd scripts/data_collector
+        black --check --diff akshare/ || true
+
+    - name: Check import sorting with isort
+      run: |
+        cd scripts/data_collector
+        isort --check-only --diff akshare/ || true
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v3
+      with:
+        python-version: 3.11
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit safety
+        pip install pandas numpy loguru akshare
+
+    - name: Run Bandit security linter
+      run: |
+        cd scripts/data_collector
+        bandit -r akshare/ -f json -o bandit-report.json || true
+
+    - name: Check dependencies for known security vulnerabilities
+      run: |
+        cd scripts/data_collector
+        safety check --json --output safety-report.json || true
+
+    - name: Upload security reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: akshare-security-reports
+        path: |
+          scripts/data_collector/bandit-report.json
+          scripts/data_collector/safety-report.json
