@@ -44,6 +44,15 @@
 - 打板收集器性能
 - 数据处理性能
 
+#### 5. 综合API测试 (`test_tushare_comprehensive.py`)
+
+- **新增**: 基于测试专家最佳实践的全面API测试
+- **API连接测试** - 认证、稳定性、权限验证
+- **市场数据测试** - 日线、周线、月线数据获取
+- **财务数据测试** - 财务指标、利润表、资产负债表
+- **数据质量测试** - 一致性、完整性、价格逻辑验证
+- **错误处理测试** - 异常情况处理和边界条件
+
 ## 核心特性
 
 ### 真实数据测试
@@ -84,7 +93,32 @@ pip install tushare pandas psutil memory_profiler
 
 ### 运行测试
 
-#### 使用测试运行器（推荐）
+#### 使用综合测试运行器（新增 - 推荐）
+
+```bash
+# 运行完整的综合测试
+python run_comprehensive_tests.py
+
+# 运行特定类型的测试
+python run_comprehensive_tests.py --api              # 只运行API连接测试
+python run_comprehensive_tests.py --market-data      # 只运行市场数据测试
+python run_comprehensive_tests.py --financial        # 只运行财务数据测试
+python run_comprehensive_tests.py --data-quality     # 只运行数据质量测试
+python run_comprehensive_tests.py --performance      # 只运行性能测试
+python run_comprehensive_tests.py --error-handling  # 只运行错误处理测试
+
+# 生成HTML和覆盖率报告
+python run_comprehensive_tests.py --report --coverage
+
+# 清理30天前的测试报告
+python run_comprehensive_tests.py --clean 30
+
+# 详细输出模式
+python run_comprehensive_tests.py --verbose
+```
+
+#### 使用原有测试运行器
+
 ```bash
 # 运行所有测试
 python test_runner.py
@@ -103,6 +137,9 @@ python test_runner.py --real-data-only
 
 #### 直接使用pytest
 ```bash
+# 运行综合API测试
+pytest test_tushare_comprehensive.py -v
+
 # 运行所有单元测试
 pytest test_collector_unit.py test_board_collector_unit.py -v
 

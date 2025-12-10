@@ -17,12 +17,14 @@ from loguru import logger
 class ConfigManager:
     """数据收集器配置管理器"""
 
-    def __init__(self, env_file: Optional[str] = None):
+    def __init__(self, env_file: Optional[str] = None, load_data_config: bool = True, load_test_config: bool = False):
         """
         初始化配置管理器
 
         Args:
             env_file: .env文件路径，默认为项目根目录下的.env
+            load_data_config: 是否加载数据配置文件(.env.data)
+            load_test_config: 是否加载测试配置文件(.env.test)
         """
         if env_file is None:
             # 获取项目根目录
@@ -31,16 +33,38 @@ class ConfigManager:
 
         self.env_file = Path(env_file)
         self._load_env()
+
+        # 加载额外的配置文件
+        if load_data_config:
+            self._load_env_file(self.project_root / ".env.data", required=False)
+
+        if load_test_config:
+            self._load_env_file(self.project_root / ".env.test", required=False)
+
         self._validate_config()
 
     def _load_env(self):
-        """加载.env文件"""
-        if not self.env_file.exists():
-            logger.warning(f".env文件不存在: {self.env_file}")
-            return
+        """加载主.env文件"""
+        self._load_env_file(self.env_file, required=True)
+
+    def _load_env_file(self, env_file: Path, required: bool = True):
+        """
+        加载指定的环境变量文件
+
+        Args:
+            env_file: 环境变量文件路径
+            required: 是否必需，如果为True且文件不存在会报错
+        """
+        if not env_file.exists():
+            if required:
+                logger.error(f"必需的环境变量文件不存在: {env_file}")
+                raise FileNotFoundError(f"环境变量文件不存在: {env_file}")
+            else:
+                logger.debug(f"可选的环境变量文件不存在，跳过: {env_file}")
+                return
 
         try:
-            with open(self.env_file, 'r', encoding='utf-8') as f:
+            with open(env_file, 'r', encoding='utf-8') as f:
                 for line_num, line in enumerate(f, 1):
                     line = line.strip()
 
@@ -62,13 +86,14 @@ class ConfigManager:
 
                         os.environ[key] = value
                     else:
-                        logger.warning(f".env文件第{line_num}行格式错误: {line}")
+                        logger.warning(f"{env_file}第{line_num}行格式错误: {line}")
 
-            logger.info(f"成功加载配置文件: {self.env_file}")
+            logger.info(f"成功加载配置文件: {env_file}")
 
         except Exception as e:
-            logger.error(f"加载.env文件失败: {e}")
-            raise
+            logger.error(f"加载环境变量文件失败 {env_file}: {e}")
+            if required:
+                raise
 
     def _validate_config(self):
         """验证关键配置项"""
@@ -166,6 +191,62 @@ class ConfigManager:
             'service_tag': self.get('QMT_SERVICE_TAG', 'sp3'),
         }
 
+    def get_akshare_config(self) -> Dict[str, Any]:
+        """获取AKShare配置"""
+        return {
+            # 基础配置
+            'save_dir': self.get_path('AKSHARE_SAVE_DIR'),
+            'normalize_dir': self.get_path('AKSHARE_NORMALIZE_DIR'),
+            'cache_dir': self.get_path('AKSHARE_CACHE_DIR'),
+
+            # 并发配置
+            'max_workers': self.get_int('AKSHARE_MAX_WORKERS', 1),
+            'max_collector_count': self.get_int('AKSHARE_MAX_COLLECTOR_COUNT', 2),
+            'delay': self.get_float('AKSHARE_REQUEST_DELAY', 1.0),
+
+            # 数据检查
+            'check_data_length': None if self.get('AKSHARE_CHECK_DATA_LENGTH') == 'None' else self.get_int('AKSHARE_CHECK_DATA_LENGTH'),
+            'limit_nums': None if self.get('AKSHARE_LIMIT_NUMS') == 'None' else self.get_int('AKSHARE_LIMIT_NUMS'),
+
+            # 区域配置
+            'default_region': self.get('AKSHARE_DEFAULT_REGION', 'CN'),
+            'timezone_cn': self.get('AKSHARE_TIMEZONE_CN', 'Asia/Shanghai'),
+            'timezone_us': self.get('AKSHARE_TIMEZONE_US', 'America/New_York'),
+            'timezone_hk': self.get('AKSHARE_TIMEZONE_HK', 'Asia/Hong_Kong'),
+
+            # 交易时间
+            'am_range_cn': self.get('AKSHARE_AM_RANGE_CN', '09:30:00,11:30:00').split(','),
+            'pm_range_cn': self.get('AKSHARE_PM_RANGE_CN', '13:00:00,15:00:00').split(','),
+
+            # 日志配置
+            'log_level': self.get('AKSHARE_LOG_LEVEL', 'INFO'),
+            'log_file': self.get('AKSHARE_LOG_FILE', 'logs/akshare/akshare_collector.log'),
+
+            # 重试配置
+            'max_retries': self.get_int('AKSHARE_MAX_RETRIES', 3),
+            'retry_delay': self.get_float('AKSHARE_RETRY_DELAY', 2.0),
+            'exponential_backoff': self.get_bool('AKSHARE_EXPONENTIAL_BACKOFF', True),
+
+            # 限流配置
+            'requests_per_minute': self.get_int('AKSHARE_REQUESTS_PER_MINUTE', 30),
+            'burst_size': self.get_int('AKSHARE_BURST_SIZE', 5),
+            'adaptive_limiting': self.get_bool('AKSHARE_ADAPTIVE_LIMITING', True),
+
+            # 缓存配置
+            'cache_enabled': self.get_bool('AKSHARE_CACHE_ENABLED', True),
+            'cache_expiry': self.get_int('AKSHARE_CACHE_EXPIRY', 3600),
+
+            # 数据质量控制
+            'anomaly_detection_enabled': self.get_bool('AKSHARE_ANOMALY_DETECTION', True),
+            'price_change_threshold': self.get_float('AKSHARE_PRICE_CHANGE_THRESHOLD', 0.5),
+            'volume_anomaly_threshold': self.get_float('AKSHARE_VOLUME_ANOMALY_THRESHOLD', 10.0),
+
+            # 安全配置
+            'user_agent': self.get('AKSHARE_USER_AGENT', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'),
+            'timeout_connect': self.get_int('AKSHARE_TIMEOUT_CONNECT', 10),
+            'timeout_read': self.get_int('AKSHARE_TIMEOUT_READ', 30),
+        }
+
     def get_default_download_config(self) -> Dict[str, Any]:
         """获取默认下载配置"""
         return {
@@ -213,13 +294,36 @@ class ConfigManager:
 
         return True
 
+    def validate_akshare_config(self) -> bool:
+        """验证AKShare配置"""
+        config = self.get_akshare_config()
+
+        # 验证区域配置
+        if config['default_region'] not in ['CN', 'US', 'HK']:
+            logger.error(f"不支持的AKShare区域: {config['default_region']}")
+            return False
+
+        # 验证并发配置
+        if config['max_workers'] < 1 or config['max_workers'] > 10:
+            logger.warning(f"AKShare并发数可能不合理: {config['max_workers']}，建议1-4")
+
+        # 验证延迟配置
+        if config['delay'] < 0.1:
+            logger.warning(f"AKShare请求延迟过短: {config['delay']}秒，建议>=1.0")
+
+        return True
+
     def create_directories(self):
         """创建必要的目录"""
         directories = [
             self.get_path('TUSHARE_DATA_DIR') if self.get('TUSHARE_DATA_DIR') else None,
             self.get_path('TUSHARE_CACHE_DIR') if self.get('TUSHARE_CACHE_DIR') else None,
+            self.get_path('AKSHARE_SAVE_DIR') if self.get('AKSHARE_SAVE_DIR') else None,
+            self.get_path('AKSHARE_NORMALIZE_DIR') if self.get('AKSHARE_NORMALIZE_DIR') else None,
+            self.get_path('AKSHARE_CACHE_DIR') if self.get('AKSHARE_CACHE_DIR') else None,
             self.get_path('QLIB_DATA_DIR') if self.get('QLIB_DATA_DIR') else None,
             Path(self.get('SCRIPT_LOG_DIR', 'logs/')) if self.get('SCRIPT_LOG_DIR') else None,
+            Path(self.get('AKSHARE_LOG_FILE', 'logs/akshare/')).parent if self.get('AKSHARE_LOG_FILE') else None,
         ]
 
         for directory in directories:
@@ -256,23 +360,40 @@ class ConfigManager:
         print(f"   连接模式: {qmt_config['connection_mode']}")
         print(f"   会话ID: {qmt_config['session_id']}")
 
+        # AKShare配置
+        akshare_config = self.get_akshare_config()
+        print(f"\n🌍 AKShare配置:")
+        print(f"   默认区域: {akshare_config['default_region']}")
+        print(f"   数据目录: {akshare_config['save_dir']}")
+        print(f"   最大并发: {akshare_config['max_workers']}")
+        print(f"   请求延迟: {akshare_config['delay']}秒")
+        print(f"   缓存启用: {'是' if akshare_config['cache_enabled'] else '否'}")
+
         print("="*60)
 
 
 # 全局配置管理器实例
 _config_manager = None
 
-def get_config_manager(env_file: Optional[str] = None) -> ConfigManager:
+def get_config_manager(env_file: Optional[str] = None, load_data_config: bool = True, load_test_config: bool = False) -> ConfigManager:
     """获取全局配置管理器实例"""
     global _config_manager
     if _config_manager is None:
-        _config_manager = ConfigManager(env_file)
+        _config_manager = ConfigManager(env_file, load_data_config, load_test_config)
     return _config_manager
 
-def reload_config(env_file: Optional[str] = None):
+def get_data_config_manager(env_file: Optional[str] = None) -> ConfigManager:
+    """获取数据配置管理器实例（仅加载数据配置）"""
+    return ConfigManager(env_file, load_data_config=True, load_test_config=False)
+
+def get_test_config_manager(env_file: Optional[str] = None) -> ConfigManager:
+    """获取测试配置管理器实例（包含测试配置）"""
+    return ConfigManager(env_file, load_data_config=True, load_test_config=True)
+
+def reload_config(env_file: Optional[str] = None, load_data_config: bool = True, load_test_config: bool = False):
     """重新加载配置"""
     global _config_manager
-    _config_manager = ConfigManager(env_file)
+    _config_manager = ConfigManager(env_file, load_data_config, load_test_config)
 
 
 if __name__ == "__main__":
@@ -284,6 +405,7 @@ if __name__ == "__main__":
     print("\n🔍 配置验证:")
     print(f"Tushare配置: {'✅' if config.validate_tushare_config() else '⚠️'}")
     print(f"QMT配置: {'✅' if config.validate_qmt_config() else '⚠️'}")
+    print(f"AKShare配置: {'✅' if config.validate_akshare_config() else '⚠️'}")
 
     # 创建目录
     print("\n📁 创建目录...")
