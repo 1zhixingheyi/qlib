@@ -58,8 +58,20 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "pytest",
+  "pytest>=7.0.0",
   "statsmodels",
+  "pytest-cov>=4.0.0",
+  "pytest-html>=3.0.0",
+  "pytest-xdist>=3.0.0",
+  "pytest-mock>=3.0.0",
+  "pytest-benchmark>=4.0.0",
+  "coverage>=7.0.0",
+  "black",
+  "pylint",
+  "mypy<1.5.0",
+  "flake8",
+  "nbqa",
+  "ruff",
 ]
 # On macos-13 system, when using python version greater than or equal to 3.10,
 # pytorch can't fully support Numpy version above 2.0, so, when you want to install torch,
@@ -75,6 +87,7 @@ lint = [
   "mypy<1.5.0",
   "flake8",
   "nbqa",
+  "ruff",
 ]
 # snowballstemmer, a dependency of sphinx, was released on 2025-05-08 with version 3.0.0,
 # which causes errors in the build process. So we've limited the version for now.
@@ -96,10 +109,32 @@ package = [
 test = [
   "yahooquery",
   "baostock",
+  "python-dotenv>=0.19.0",
 ]
 analysis = [
   "plotly",
   "statsmodels",
+]
+# Data collector dependencies
+data-collector = [
+  "tushare>=1.4.0",
+  "akshare>=1.8.0",
+  "python-dotenv>=0.19.0",
+  "schedule>=1.2.0",
+  "click>=8.0.0",
+  "rich>=12.0.0",
+  "tqdm>=4.64.0",
+  "requests>=2.28.0",
+]
+data-collector-test = [
+  "pytest>=7.0.0",
+  "pytest-cov>=4.0.0",
+  "pytest-html>=3.0.0",
+  "pytest-xdist>=3.0.0",
+  "pytest-mock>=3.0.0",
+  "pytest-benchmark>=4.0.0",
+  "coverage>=7.0.0",
+  "python-dotenv>=0.19.0",
 ]
 
 # In the process of releasing a new version, when checking the manylinux package with twine, an error is reported:
@@ -118,3 +153,183 @@ qrun = "qlib.cli.run:run"
 local_scheme = "no-local-version"
 version_scheme = "guess-next-dev"
 write_to = "qlib/_version.py"
+
+# Pytest Configuration
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = [
+    "tests",
+    "scripts/data_collector/tests"
+]
+python_files = [
+    "test_*.py",
+    "*_test.py"
+]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Python路径配置
+pythonpath = [
+    "scripts",
+    "scripts/data_collector"
+]
+
+# 测试标记定义
+markers = [
+    # 测试类型标记
+    "unit: 单元测试 - 快速验证独立功能模块",
+    "integration: 集成测试 - 验证组件间协作",
+    "e2e: 端到端测试 - 验证完整流程",
+
+    # 执行特性标记
+    "slow: 慢速测试 - 需要较长执行时间 (>30秒)",
+    "real_data: 真实数据测试 - 必须使用真实API",
+    "network: 网络请求测试 - 需要网络连接",
+    "performance: 性能测试 - 测试执行性能",
+    "benchmark: 基准测试 - 性能基准对比",
+
+    # 权限级别标记
+    "points_2000: 需要2000积分权限的测试",
+    "points_5000: 需要5000积分权限的测试",
+    "points_8000: 需要8000积分权限的测试",
+
+    # 数据源标记
+    "tushare: Tushare相关测试",
+    "akshare: AKShare相关测试",
+    "qmt: QMT相关测试",
+    "data_quality: 数据质量测试",
+    "api_connection: API连接测试",
+
+    # 数据类型标记
+    "daily_data: 日线数据测试",
+    "minute_data: 分钟数据测试",
+    "financial: 财务数据测试",
+    "market_data: 市场数据测试",
+
+    # 环境标记
+    "region_cn: 中国A股测试",
+    "region_us: 美股测试",
+    "region_hk: 港股测试",
+
+    # 条件标记
+    "offline: 离线测试",
+    "skipif: 条件跳过标记",
+    "reliability: 可靠性测试 - 稳定性和容错测试"
+]
+
+# 运行选项
+addopts = [
+    "-v",                        # 详细输出
+    "--tb=short",                # 简短的traceback
+    "--color=yes",               # 彩色输出
+    "--durations=10",            # 显示最慢的10个测试
+    "--strict-markers",          # 严格标记模式
+]
+
+# 警告过滤配置
+filterwarnings = [
+    "ignore:.*rng.randint:DeprecationWarning",
+    "ignore:.*Casting input x to numpy array:UserWarning",
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+    "ignore::UserWarning:tushare.*",
+]
+
+# 日志配置
+log_cli = true
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)8s] %(name)s: %(message)s"
+log_cli_date_format = "%Y-%m-%d %H:%M:%S"
+
+# 覆盖率配置
+[tool.coverage.run]
+source = [
+    "qlib",
+    "scripts/data_collector"
+]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/env/*",
+    "*/build/*",
+    "*/dist/*",
+    "setup.py"
+]
+branch = true
+parallel = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:"
+]
+show_missing = true
+precision = 2
+skip_covered = false
+
+[tool.coverage.html]
+directory = ["htmlcov"]
+
+[tool.coverage.xml]
+output = "coverage.xml"
+
+# Ruff配置（现代化代码检查）
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+]
+ignore = [
+    "E501",   # line too long, handled by black
+    "B008",   # do not perform function calls in argument defaults
+    "C901",   # too complex
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*" = ["B011", "B018"]
+
+# Black代码格式化配置
+[tool.black]
+line-length = 120
+target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# isort导入排序配置
+[tool.isort]
+profile = "black"
+line_length = 120
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+src_paths = ["qlib", "scripts"]
