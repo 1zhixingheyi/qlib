@@ -51,3 +51,12 @@ tags
 .idea/
 .aider*
 qlib_env/
+
+# 数据采集器测试报告目录
+scripts/data_collector/tests/akshare/reports/
+scripts/data_collector/tests/qmt/reports/
+scripts/data_collector/tests/tushare/reports/
+scripts/data_collector/tests/reports/
+scripts/data_collector/tests/coverage/
+scripts/data_collector/tests/.coverage
+scripts/data_collector/tests/coverage.xml
