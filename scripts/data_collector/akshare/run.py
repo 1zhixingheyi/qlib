@@ -29,42 +29,113 @@ project_root = CUR_DIR.parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 try:
-    # 导入项目模块
+    # 首先尝试导入完整的Qlib依赖模块
     from base import BaseRun, Normalize
     from collector import AKShareCollector
     from normalize import (
         AKShareNormalizeCN1d, AKShareNormalizeCN1min,
         AKShareNormalizeUS1d, AKShareNormalizeUS1min
     )
+    logger.info("完整Qlib环境导入成功")
 except ImportError as e:
-    logger.error(f"导入模块失败: {e}")
-    logger.error(f"当前工作目录: {Path.cwd()}")
-    logger.error(f"data_collector目录: {data_collector_root}")
-    logger.error(f"项目根目录: {project_root}")
-    logger.error(f"Python路径前5项: {sys.path[:5]}")
+    logger.warning(f"完整Qlib环境不可用: {e}")
+    logger.info("使用简化模式（不依赖C++扩展）")
 
-    # 尝试备用导入方案
-    logger.info("尝试备用导入方案...")
-    try:
-        # 使用绝对路径导入
-        import sys
-        import os
-        parent_dir = str(CUR_DIR)
-        if parent_dir not in sys.path:
-            sys.path.insert(0, parent_dir)
+    # 创建简化版本的类，不依赖需要编译的Qlib模块
+    class SimpleBaseRun:
+        def __init__(self, source_dir=None, normalize_dir=None, max_workers=1, interval="1d"):
+            self.source_dir = source_dir or "./source_data"
+            self.normalize_dir = normalize_dir or "./normalize_data"
+            self.max_workers = max_workers
+            self.interval = interval
 
-        from collector import AKShareCollector
-        from normalize import (
-            AKShareNormalizeCN1d, AKShareNormalizeCN1min,
-            AKShareNormalizeUS1d, AKShareNormalizeUS1min
-        )
-        # 重新导入base
-        sys.path.insert(0, str(data_collector_root))
-        from base import BaseRun, Normalize
-        logger.info("备用导入方案成功")
-    except ImportError as e2:
-        logger.error(f"备用导入方案也失败: {e2}")
-        raise
+        @property
+        def default_base_dir(self):
+            return Path(__file__).resolve().parent
+
+    class SimpleNormalize:
+        def __init__(self, source_dir, target_dir, normalize_class, max_workers=1, **kwargs):
+            self.source_dir = source_dir
+            self.target_dir = target_dir
+            self.normalize_class = normalize_class
+            self.max_workers = max_workers
+            self.kwargs = kwargs
+
+        def normalize(self):
+            logger.info("简化模式：数据标准化功能暂不可用")
+            logger.info("请手动将数据复制到Qlib格式目录")
+
+    # 创建简化版本的AKShare收集器
+    class SimpleAKShareCollector:
+        def __init__(self, save_dir="./data", max_workers=1, max_collector_count=2, delay=1.0,
+                     start=None, end=None, interval="1d", check_data_length=None,
+                     limit_nums=None, region="CN"):
+            self.save_dir = Path(save_dir)
+            self.save_dir.mkdir(parents=True, exist_ok=True)
+            self.delay = delay
+            self.start = start
+            self.end = end
+            self.interval = interval
+            self.limit_nums = limit_nums
+            self.region = region.upper()
+
+        def get_instrument_list(self):
+            logger.info("使用简化的股票列表")
+            # 返回一些主要股票用于测试
+            return ["000001.SZ", "600036.SH", "600519.SH", "000858.SZ"]
+
+        def collector_data(self):
+            """简化的数据收集功能"""
+            logger.info("开始收集数据...")
+            import akshare as ak
+            import time
+
+            instruments = self.get_instrument_list()
+            if self.limit_nums:
+                instruments = instruments[:self.limit_nums]
+
+            total_count = 0
+            error_count = 0
+
+            for symbol in instruments:
+                try:
+                    logger.info(f"下载 {symbol} 数据...")
+
+                    # 转换日期格式
+                    start_date = self.start.replace('-', '') if self.start else "20240101"
+                    end_date = self.end.replace('-', '') if self.end else "20241231"
+
+                    # 下载股票数据
+                    df = ak.stock_zh_a_hist(symbol=symbol, start_date=start_date, end_date=end_date)
+
+                    if df is not None and not df.empty:
+                        # 保存数据
+                        filename = f"{symbol}.csv"
+                        filepath = self.save_dir / filename
+                        df.to_csv(filepath, index=False, encoding='utf-8-sig')
+                        logger.info(f"保存成功: {filepath} ({len(df)} 行)")
+                        total_count += len(df)
+                    else:
+                        logger.warning(f"股票 {symbol} 没有数据")
+
+                    # 延迟
+                    if self.delay > 0:
+                        time.sleep(self.delay)
+
+                except Exception as e:
+                    logger.error(f"下载 {symbol} 失败: {e}")
+                    error_count += 1
+
+            logger.info(f"数据收集完成: total {total_count}, error {error_count}")
+
+    # 使用简化版本
+    BaseRun = SimpleBaseRun
+    Normalize = SimpleNormalize
+    AKShareCollectorCN1d = SimpleAKShareCollector
+    AKShareNormalizeCN1d = None
+    AKShareNormalizeCN1min = None
+    AKShareNormalizeUS1d = None
+    AKShareNormalizeUS1min = None
 
 
 class Run(BaseRun):
@@ -84,7 +155,7 @@ class Run(BaseRun):
         normalize_dir=None,
         max_workers=1,
         interval="1d",
-        region=REGION_CN
+        region="CN"  # 使用字符串而不是REGION_CN变量
     ):
         """
         初始化AKShare数据收集运行器

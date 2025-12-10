@@ -1,0 +1,87 @@
+{
+  "timestamp": "2025-12-10T11:45:46.299085",
+  "test_dates": {
+    "recent": "20241210",
+    "start_date": "20241201",
+    "end_date": "20241209",
+    "month": "202411"
+  },
+  "test_symbols": [
+    "000001.SZ",
+    "600000.SH",
+    "000002.SZ"
+  ],
+  "base_collector_results": {
+    "stock_basic": {
+      "success": true,
+      "data_count": 5457,
+      "execution_time": 0.7318069934844971,
+      "sample_data": [
+        "000001.SZ",
+        "000002.SZ",
+        "000004.SZ"
+      ]
+    },
+    "daily_data_000001.SZ": {
+      "success": true,
+      "data_count": 6,
+      "execution_time": 0.33629465103149414,
+      "date_range": "20241202 到 20241209"
+    },
+    "daily_data_600000.SH": {
+      "success": true,
+      "data_count": 6,
+      "execution_time": 0.28121447563171387,
+      "date_range": "20241202 到 20241209"
+    },
+    "weekly_data": {
+      "success": true,
+      "data_count": 1,
+      "execution_time": 0.43262743949890137
+    },
+    "adj_factor": {
+      "success": true,
+      "data_count": 6,
+      "execution_time": 0.29356956481933594
+    },
+    "financial_indicators": {
+      "success": false,
+      "error": "无数据返回"
+    }
+  },
+  "board_collector_results": {
+    "permissions": {
+      "success": true,
+      "points_level": 2000,
+      "available_apis": 1,
+      "restricted_apis": 6
+    },
+    "dragon_tiger_list": {
+      "success": true,
+      "data_count": 85,
+      "execution_time": 0.27966833114624023,
+      "sample_data": [
+        "000056.SZ",
+        "000619.SZ",
+        "000669.SZ"
+      ]
+    }
+  },
+  "summary": {
+    "base_collector": {
+      "success_rate": 0.8333333333333334,
+      "successful_tests": 5,
+      "total_tests": 6
+    },
+    "board_collector": {
+      "success_rate": 1.0,
+      "successful_tests": 2,
+      "total_tests": 2
+    },
+    "overall": {
+      "success_rate": 0.875,
+      "successful_tests": 7,
+      "total_tests": 8
+    }
+  }
+}

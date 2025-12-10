@@ -19,9 +19,20 @@ data_sources:
     - name: "tushare"
       priority: 2
       enabled: ${TUSHARE_TOKEN:+true}  # 如果有token则启用
-      cost_points: ${TUSHARE_POINTS_PER_MINUTE:-200}
-      max_requests_per_day: ${TUSHARE_POINTS_PER_MINUTE:-200}
-      description: "Tushare专业数据源，需要积分"
+      cost_points: 1  # 日线数据基础积分消耗
+      max_requests_per_day: 500  # 每分钟500次限制
+      min_points_required: 2000  # 最低积分要求
+      description: "Tushare专业数据源，2000积分可访问基础接口"
+      supported_interfaces:
+        - daily  # 日线行情
+        - weekly  # 周线行情
+        - monthly  # 月线行情
+        - adj_factor  # 复权因子
+        - stock_basic  # 股票基础信息
+        - income  # 利润表
+        - balancesheet  # 资产负债表
+        - cashflow  # 现金流量表
+        - fina_indicator  # 财务指标
       env_config:
         - TUSHARE_TOKEN
         - TUSHARE_API_URL
@@ -53,14 +64,21 @@ data_sources:
         - REQUEST_DELAY
     - name: "tushare"
       priority: 2
-      enabled: ${TUSHARE_TOKEN:+false}  # 积分限制，建议手动启用
-      cost_points: ${TUSHARE_POINTS_PER_MINUTE:-200}
-      max_requests_per_day: ${TUSHARE_POINTS_PER_MINUTE:-50}
-      description: "Tushare分钟数据，积分消耗大"
+      enabled: ${TUSHARE_ENABLE_MINUTE_DATA:-false}  # 默认关闭，可手动启用
+      cost_points: 2  # 分钟数据积分消耗更高
+      max_requests_per_day: ${TUSHARE_MINUTE_REQUEST_LIMIT:-200}  # 基于积分层级动态调整
+      min_points_required: ${TUSHARE_POINTS_LEVEL:-2000}  # 动态积分要求
+      description: "Tushare分钟数据，建议5000积分启用"
+      note: "5000积分可申请分钟数据权限，2000积分谨慎使用"
+      tier_info:
+        "2000": "基础权限，仅日线和财务数据"
+        "5000": "标准权限，包含分钟数据"
+        "10000": "高级权限，高频访问"
       env_config:
         - TUSHARE_TOKEN
-        - TUSHARE_POINTS_PER_MINUTE
-        - REQUEST_DELAY
+        - TUSHARE_ENABLE_MINUTE_DATA
+        - TUSHARE_POINTS_LEVEL  # 2000/5000/10000
+        - TUSHARE_MINUTE_REQUEST_LIMIT
     - name: "akshare"
       priority: 3
       enabled: true
@@ -93,6 +111,34 @@ data_sources:
       env_config:
         - QMT_INSTALL_PATH
         - QMT_CONNECTION_MODE
+
+  # 打板专题数据优先级 (新增)
+  board_special:
+    - name: "tushare_board"
+      priority: 1
+      enabled: ${TUSHARE_TOKEN:+true}  # 如果有token则启用
+      cost_points: 2  # 打板数据积分消耗较高
+      max_requests_per_day: ${TUSHARE_BOARD_REQUEST_LIMIT:-100}  # 基于积分层级动态调整
+      min_points_required: ${TUSHARE_POINTS_LEVEL:-2000}  # 动态积分要求
+      description: "Tushare打板专题数据，专业级打板策略支持"
+      supported_interfaces:
+        - dragon_tiger_list  # 龙虎榜数据 (2000积分)
+        - limit_list  # 涨跌停和炸板数据 (5000积分)
+        - continuous_limit  # 连板天梯 (5000积分)
+        - hot_concept_sectors  # 最强板块统计 (8000积分)
+        - kpl_themes  # 开盘啦题材数据 (5000积分)
+        - kpl_theme_stocks  # 题材成分股 (5000积分)
+        - ths_limit_list  # 同花顺涨跌停榜单 (5000积分)
+      tier_info:
+        "2000": "基础权限：龙虎榜数据"
+        "5000": "标准权限：龙虎榜 + 涨跌停 + 连板天梯 + 题材数据"
+        "8000": "高级权限：全功能打板数据 + 最强板块统计"
+      data_quality: "专业级"  # 打板数据质量评级
+      env_config:
+        - TUSHARE_TOKEN
+        - TUSHARE_POINTS_LEVEL  # 2000/5000/8000
+        - TUSHARE_BOARD_REQUEST_LIMIT
+      collector_class: "tushare.board_collector.TushareBoardCollector"
 
 # =============================================================================
 # 全局设置 (从环境变量读取)
