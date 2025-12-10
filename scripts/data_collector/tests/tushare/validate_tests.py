@@ -63,7 +63,7 @@ def validate_collectors():
 
     try:
         # 测试基础收集器
-        from collector import TushareCollector
+        from data_collector.tushare_collector import TushareCollector
         try:
             collector = TushareCollector(save_dir="temp_test")
             results['TushareCollector'] = {"status": "✅ 成功", "error": None}
@@ -73,7 +73,7 @@ def validate_collectors():
             print(f"  ❌ TushareCollector: {e}")
 
         # 测试打板收集器
-        from board_collector import TushareBoardCollector
+        from data_collector.tushare_collector.board_collector import TushareBoardCollector
         try:
             board_collector = TushareBoardCollector(save_dir="temp_test")
             results['TushareBoardCollector'] = {"status": "✅ 成功", "error": None}

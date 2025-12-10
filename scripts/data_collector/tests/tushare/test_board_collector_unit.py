@@ -17,7 +17,7 @@ from pathlib import Path
 tushare_collector_path = Path(__file__).parent.parent
 sys.path.append(str(tushare_collector_path))
 
-from board_collector import TushareBoardCollector
+from data_collector.tushare_collector.board_collector import TushareBoardCollector
 
 
 class TestTushareBoardCollectorUnit:

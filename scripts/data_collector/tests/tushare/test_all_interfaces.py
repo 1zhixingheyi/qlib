@@ -13,23 +13,13 @@ import pandas as pd
 from pathlib import Path
 from datetime import datetime, timedelta
 
-# 添加收集器路径
-sys.path.append('scripts/data_collector/tushare')
-sys.path.append('scripts/data_collector/tests/tushare')
+# 添加项目路径
+project_root = Path(__file__).parent.parent.parent.parent
+sys.path.insert(0, str(project_root / 'scripts'))
 
-# 手动加载环境变量
-env_file = Path('.env')
-if env_file.exists():
-    with open(env_file, 'r', encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith('#') and '=' in line:
-                key, value = line.split('=', 1)
-                os.environ[key.strip()] = value.strip()
-
-# 导入收集器
-from collector import TushareCollector
-from board_collector import TushareBoardCollector
+# 导入收集器（使用重命名后的模块）
+from data_collector.tushare_collector import TushareCollector
+from data_collector.tushare_collector.board_collector import TushareBoardCollector
 
 class TushareInterfaceValidator:
     """Tushare接口验证器"""

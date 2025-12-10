@@ -25,8 +25,8 @@ CUR_DIR = Path(__file__).resolve().parent
 sys.path.append(str(CUR_DIR.parent.parent))
 sys.path.append(str(CUR_DIR.parent.parent / "tushare"))
 
-from collector import TushareCollector
-from board_collector import TushareBoardCollector
+from data_collector.tushare_collector import TushareCollector
+from data_collector.tushare_collector.board_collector import TushareBoardCollector
 
 
 class TestTusharePerformance:

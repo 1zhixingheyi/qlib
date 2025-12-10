@@ -13,11 +13,11 @@ from datetime import datetime
 import sys
 from pathlib import Path
 
-# 添加tushare收集器路径
-tushare_collector_path = Path(__file__).parent.parent
-sys.path.append(str(tushare_collector_path))
+# 添加项目路径
+project_root = Path(__file__).parent.parent.parent.parent
+sys.path.insert(0, str(project_root / 'scripts'))
 
-from collector import TushareCollector
+from data_collector.tushare_collector import TushareCollector
 
 
 class TestTushareCollectorUnit:

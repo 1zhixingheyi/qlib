@@ -58,14 +58,14 @@ def test_import_and_env():
     # 3. 测试模块导入
     print("\n📦 测试模块导入:")
     try:
-        from collector import TushareCollector
+        from data_collector.tushare_collector import TushareCollector
         print("✅ collector模块导入成功")
     except ImportError as e:
         print(f"❌ collector模块导入失败: {e}")
         return False
 
     try:
-        from board_collector import TushareBoardCollector
+        from data_collector.tushare_collector.board_collector import TushareBoardCollector
         print("✅ board_collector模块导入成功")
     except ImportError as e:
         print(f"❌ board_collector模块导入失败: {e}")
