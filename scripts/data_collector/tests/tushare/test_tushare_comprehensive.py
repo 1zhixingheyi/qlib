@@ -110,40 +110,18 @@ def tushare_config():
 def tushare_client(tushare_config):
     """创建真实的Tushare客户端"""
     try:
-        # 确保导入正确的tushare包，而不是本地模块
-        import sys
-
-        # 备份原始路径
-        original_path = sys.path.copy()
-
-        # 移除所有包含data_collector的路径以避免命名冲突
-        paths_to_remove = []
-        for path in sys.path[:]:
-            if 'data_collector' in str(path):
-                paths_to_remove.append(path)
-                sys.path.remove(path)
-
-        # 清除可能缓存的tushare模块
-        modules_to_remove = []
-        for module_name in list(sys.modules.keys()):
-            if 'tushare' in module_name:
-                modules_to_remove.append(module_name)
-                del sys.modules[module_name]
-
-        # 现在应该能够正确导入tushare包
+        # 直接导入tushare包（模块重命名后已无冲突）
         import tushare as ts
 
-        # 使用新的API初始化方式
+        # 使用API初始化
         client = ts.pro_api(token=tushare_config['token'])
 
         # 验证客户端连接
-        df = client.trade_cal(exchange='SSE', start_date='20241201', end_date='20241201')
+        df = client.trade_cal(exchange='SSE', start_date='20241210', end_date='20241210')
         if df.empty:
             pytest.fail("Tushare客户端连接失败")
 
         logger.info("✅ Tushare客户端连接成功")
-
-        # 恢复原始路径（但在session scope中不需要恢复，因为我们已经在测试时导入了正确的模块）
         return client
 
     except ImportError:

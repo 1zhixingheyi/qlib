@@ -60,45 +60,6 @@ def clean_import_environment():
     # 恢复原始路径
     sys.path[:] = original_path
 
-@pytest.fixture(scope="session")
-def isolated_tushare_import():
-    """为Tushare测试提供隔离的导入环境"""
-    import sys
-    import importlib
-
-    # 备份原始状态
-    original_path = sys.path.copy()
-    original_modules = sys.modules.copy()
-
-    # 清理冲突路径
-    conflicting_paths = [
-        path for path in sys.path[:]
-        if 'data_collector' in str(path) or 'scripts' in str(path)
-    ]
-
-    for path in conflicting_paths:
-        if path in sys.path:
-            sys.path.remove(path)
-
-    # 清理模块缓存
-    tushare_modules = [
-        name for name in sys.modules.keys()
-        if name.startswith('tushare') or name == 'tests.tushare'
-    ]
-
-    for module_name in tushare_modules:
-        if module_name in sys.modules:
-            del sys.modules[module_name]
-
-    try:
-        # 现在可以安全导入
-        import tushare as ts
-        yield ts
-    finally:
-        # 恢复原始环境
-        sys.path[:] = original_path
-        sys.modules.clear()
-        sys.modules.update(original_modules)
 
 # 测试股票代码（选择流动性好、数据完整的股票）
 TEST_SYMBOLS = {

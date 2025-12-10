@@ -27,7 +27,7 @@ sys.path.append(str(CUR_DIR.parent.parent))
 from loguru import logger
 
 try:
-    from scripts.data_collector.tushare.collector import TushareCollector
+    from scripts.data_collector.tushare_collector import TushareCollector
     TUSHARE_AVAILABLE = True
 except ImportError as e:
     logger.warning(f"Tushare not available: {e}")

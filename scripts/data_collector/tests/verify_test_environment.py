@@ -103,7 +103,7 @@ class TestEnvironmentVerifier:
 
         # 检查Tushare
         try:
-            from scripts.data_collector.tushare.collector import TushareCollector
+            from scripts.data_collector.tushare_collector import TushareCollector
             data_sources['tushare'] = {
                 'available': True,
                 'collector_class': 'TushareCollector',
@@ -171,7 +171,7 @@ class TestEnvironmentVerifier:
         required_paths = [
             'scripts/data_collector',
             'scripts/data_collector/base.py',
-            'scripts/data_collector/tushare/collector.py',
+            'scripts/data_collector/tushare_collector/collector.py',
             'scripts/data_collector/akshare/extended_collector.py',
             'scripts/data_collector/qmt/collector.py',
             'scripts/data_collector/tests'

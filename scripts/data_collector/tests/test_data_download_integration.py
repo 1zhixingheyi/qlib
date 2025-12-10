@@ -28,7 +28,7 @@ from loguru import logger
 
 # 导入数据收集器
 try:
-    from scripts.data_collector.tushare.collector import TushareCollector
+    from scripts.data_collector.tushare_collector import TushareCollector
     TUSHARE_AVAILABLE = True
 except ImportError as e:
     logger.warning(f"Tushare collector not available: {e}")

@@ -117,7 +117,7 @@ class DataSourceScheduler:
             pass
 
         try:
-            from scripts.data_collector.tushare.collector import TushareCollector
+            from scripts.data_collector.tushare_collector import TushareCollector
             collectors["tushare"] = TushareCollector
         except ImportError:
             pass
