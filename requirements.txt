@@ -1,0 +1,49 @@
+# Qlib量化投资平台依赖清单
+# 基于项目5,092个Python文件的依赖分析
+
+# 核心依赖（必须安装）
+numpy>=1.17.0
+pandas>=1.0.0
+scipy>=1.5.0
+scikit-learn>=0.23.0
+lightgbm>=3.0.0
+cvxpy>=1.1.0
+matplotlib>=3.0.0
+plotly>=5.0.0
+mlflow>=1.0.0
+fire>=0.4.0
+ruamel.yaml>=0.16.0
+tqdm>=4.50.0
+loguru>=0.5.0
+requests>=2.25.0
+redis>=3.0.0
+pymongo>=3.0.0
+joblib>=1.0.0
+
+# 机器学习框架（按需安装）
+# PyTorch需要单独安装：pip install torch torchvision torchaudio
+tensorflow>=2.0.0
+xgboost>=1.2.0
+catboost>=0.24.0
+optuna>=2.7.0
+hyperopt>=0.2.0
+tianshou>=0.3.0
+statsmodels>=0.12.0
+
+# 数据源（按需选择）
+baostock>=0.8.0
+yahooquery>=2.2.0
+yfinance>=0.1.0
+tushare>=1.2.0
+arctic>=1.66.0
+
+# 实用工具
+datacompy>=0.7.0
+dill>=0.3.0
+cachetools>=4.0.0
+beautifulsoup4>=4.9.0
+lxml>=4.6.0
+python-dateutil>=2.8.0
+pydantic>=1.8.0
+python-dotenv>=0.19.0
+jinja2>=3.0.0
