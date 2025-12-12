@@ -17,13 +17,21 @@ import pandas as pd
 import numpy as np
 
 # 添加路径以导入本地模块
-sys.path.append(str(Path(__file__).parent))
+sys.path.append(str(Path(__file__).parent.parent))  # 添加上级目录到路径
 
 try:
-    from tushare_download_utils import (
-        ProgressDisplay, ProgressConfig, ProgressDisplayType,
-        DownloadUtils, DataPreview, quick_preview
+    from download_utils import (
+        ProgressManager, ProgressConfig, PreviewLevel,
+        DownloadStats
     )
+    # 为了兼容性，创建别名
+    ProgressDisplay = ProgressManager
+    ProgressDisplayType = PreviewLevel
+    DownloadUtils = ProgressManager
+    DataPreview = ProgressManager
+    def quick_preview(*args, **kwargs):
+        return ProgressManager().show_data_preview(*args, **kwargs)
+
     UTILS_AVAILABLE = True
     print("✅ 成功导入进度显示工具模块")
 except ImportError as e:
@@ -196,7 +204,7 @@ def test_integration_with_downloader():
 
     try:
         # 导入下载器
-        from tushare_full_downloader import DataDownloadConfig, TushareFullDataDownloader
+        from tushare_downloader import DataDownloadConfig, TushareFullDataDownloader
 
         # 创建带进度显示的配置
         config = DataDownloadConfig(

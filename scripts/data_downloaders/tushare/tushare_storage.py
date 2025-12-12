@@ -871,8 +871,8 @@ def create_storage_manager(base_dir: str = "tushare_storage") -> TushareStorageM
     """创建存储管理器"""
     config = StorageConfig(
         base_dir=base_dir,
-        default_format=StorageFormat.PARQUET,
-        default_compression=CompressionType.SNAPPY,
+        default_format=StorageFormat.CSV,
+        default_compression=CompressionType.GZIP,
         enable_compression=True,
         enable_caching=True,
         cache_size_mb=1024

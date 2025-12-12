@@ -22,7 +22,7 @@ Tushare全能数据下载系统是一个功能完整、高性能的数据下载�
 Tushare全能数据下载系统
 ├── 主控制器 (tushare_main.py)
 ├── 配置管理 (tushare_config.py)
-├── 全能下载器 (tushare_full_downloader.py)
+├── 全能下载器 (tushare_downloader.py)
 ├── 任务调度器 (tushare_scheduler.py)
 ├── 存储管理器 (tushare_storage.py)
 └── 质量管理器 (tushare_quality_manager.py)
@@ -77,7 +77,7 @@ python tushare_main.py --mode full
 python tushare_main.py --mode scheduled
 
 # 数据质量检查
-python tushare_main.py --mode quality --data-path data.parquet
+python tushare_main.py --mode quality --data-path data.csv
 
 # 生成系统报告
 python tushare_main.py --mode report
@@ -98,7 +98,7 @@ python tushare_main.py --mode report
     "request_delay": 0.3,
     "batch_size": 50,
     "daily_points_limit": 20000,
-    "save_format": "parquet",
+    "save_format": "csv",
     "compress_data": true,
     "log_level": "INFO"
   },

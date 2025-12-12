@@ -33,7 +33,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 # 注释掉不必要的外部依赖导入
 # from data_collector.base import BaseCollector
 # from data_collector.config_manager import get_config_manager
-from tushare_full_downloader import TushareFullDataDownloader, DataDownloadConfig, TushareAPIDefinition
+from tushare_downloader import TushareFullDataDownloader, DataDownloadConfig, TushareAPIDefinition
 
 
 class TaskStatus(Enum):
@@ -601,7 +601,7 @@ def create_comprehensive_download_schedule(save_dir: str, token: Optional[str] =
         token=token,
         minute_data_years=3,
         full_history_data=True,
-        save_format="parquet"
+        save_format="csv"
     )
 
     # 创建下载器

@@ -40,7 +40,10 @@ except ImportError:
 
 # 导入配置管理器
 try:
-    from scripts.data_collector.config_manager import ConfigManager
+    # 修正路径 - 使用相对于当前文件的正确路径
+    config_path = Path(__file__).parent.parent.parent / 'data_collector'
+    sys.path.insert(0, str(config_path))
+    from config_manager import ConfigManager
     CONFIG_MANAGER_AVAILABLE = True
 except ImportError:
     CONFIG_MANAGER_AVAILABLE = False
@@ -64,62 +67,130 @@ except ImportError:
 
 @dataclass
 class DataDownloadConfig:
-    """数据下载配置"""
-    # 基础配置
+    """数据下载配置 - 兼容性包装器，内部使用新的统一配置管理器"""
+    # === 兼容性配置项（保持向后兼容） ===
     save_dir: Union[str, Path] = "tushare_full_data"
     token: Optional[str] = None
 
-    # 数据范围配置 - 现在从ConfigManager统一时间配置获取
-    start_date: Optional[str] = None  # 格式: YYYYMMDD
-    end_date: Optional[str] = None    # 格式: YYYYMMDD
-
     # 并发配置
     max_workers: int = 5
-    request_delay: float = 0.2      # 请求间隔（秒）
-    batch_size: int = 50            # 批处理大小
+    request_delay: float = 0.2
+    batch_size: int = 50
 
     # 积分管理
-    daily_points_limit: int = 20000  # 每日积分限制
-    points_level: int = 2000        # 积分层级
+    daily_points_limit: int = 20000
+    points_level: int = 2000
 
     # 重试配置
     max_retries: int = 3
     retry_delay: float = 1.0
 
-    # 质量控制
-    enable_data_validation: bool = True
-    enable_duplicate_check: bool = True
-
-    # 存储配置
-    save_format: str = "csv"        # parquet, csv, hdf5
-    compress_data: bool = True
-
     # 进度显示配置
     enable_progress_bar: bool = True
     show_data_preview: bool = True
     preview_rows: int = 5
-    progress_preset: str = "default"  # default, detailed, minimal, quiet, silent
+    progress_preset: str = "default"
+
+    # === 兼容性配置项 ===
+    # 时间范围配置
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    full_history_data: bool = True
+
+    # 股票范围配置
+    target_symbols: Optional[List[str]] = None
+    market_scope: str = "all"
+    exclude_st_stocks: bool = False
+    exclude_new_stocks_days: int = 60
+    min_market_cap: Optional[float] = None
+    max_market_cap: Optional[float] = None
+
+    # 数据频率配置
+    data_frequency: str = "all"
+    include_minute_data: bool = True
+    minute_data_years: int = 3
+
+    # 复权配置
+    adjust_type: Optional[str] = None
+
+    # 存储配置（兼容性）
+    save_format: str = "csv"
+    compress_data: bool = True
+
+    # 质量控制配置（兼容性）
+    enable_data_validation: bool = True
+    enable_duplicate_check: bool = True
+    min_quality_score: float = 0.8
+    generate_reports: bool = True
 
     # 其他配置
     log_level: str = "INFO"
 
     def __post_init__(self):
-        """初始化后处理，从统一配置加载时间设置"""
+        """初始化后处理，使用统一配置管理"""
+        # 从ConfigManager获取基础配置
         if CONFIG_MANAGER_AVAILABLE:
             try:
                 config_manager = ConfigManager(load_data_config=True)
-                time_config = config_manager.get_time_config()
+                tushare_config = config_manager.get_tushare_config()
 
-                # 如果没有显式设置时间范围，使用统一配置
-                if not self.start_date and not self.end_date:
-                    # 时间配置将由具体使用时根据频率动态获取
-                    pass
+                # 更新配置（如果没有显式设置）
+                if self.token is None and tushare_config.get("token"):
+                    self.token = tushare_config["token"]
+                    logger.info("从ConfigManager获取Tushare Token")
 
-                logger.debug("已加载统一时间配置")
+                # 更新积分限制
+                if self.daily_points_limit == 20000:  # 使用默认值
+                    self.daily_points_limit = tushare_config.get("points_per_minute", 200) * 60
+
+                logger.debug("已加载ConfigManager配置")
             except Exception as e:
-                logger.warning(f"加载统一时间配置失败: {e}")
+                logger.warning(f"加载ConfigManager配置失败: {e}")
         else:
             logger.warning("ConfigManager不可用，使用默认配置")
+
+        # 从环境变量获取Token（备用方案）
+        if self.token is None:
+            self.token = os.getenv("TUSHARE_TOKEN")
+            if self.token:
+                logger.info("从环境变量获取Tushare Token")
+
+        # 确保保存目录路径正确
+        self.save_dir = Path(self.save_dir)
+        self.save_dir.mkdir(parents=True, exist_ok=True)
+
+        logger.info(f"下载配置已初始化，保存目录: {self.save_dir}")
+
+    def get_config_summary(self) -> Dict[str, Any]:
+        """获取配置摘要（兼容性方法）"""
+        return {
+            "time_range": {
+                "start_date": self.start_date,
+                "end_date": self.end_date,
+                "full_history": self.full_history_data
+            },
+            "stock_range": {
+                "target_symbols": self.target_symbols,
+                "market_scope": self.market_scope,
+                "exclude_st_stocks": self.exclude_st_stocks
+            },
+            "data_range": {
+                "data_frequency": self.data_frequency,
+                "include_minute_data": self.include_minute_data,
+                "minute_data_years": self.minute_data_years
+            },
+            "storage": {
+                "save_dir": str(self.save_dir),
+                "save_format": self.save_format,
+                "compress_data": self.compress_data
+            },
+            "api": {
+                "token": "已设置" if self.token else "未设置",
+                "max_workers": self.max_workers,
+                "request_delay": self.request_delay,
+                "daily_points_limit": self.daily_points_limit
+            }
+        }
 
 
 class TushareAPIDefinition:
@@ -658,12 +729,53 @@ class TushareFullDataDownloader:
 
         try:
             # 1. 加载股票列表
-            df_stock = self.pro_client.stock_basic(
-                list_status='L',
-                fields='ts_code,symbol,name,area,industry,market,list_date'
-            )
-            self.stock_list = df_stock['ts_code'].tolist()
-            logger.info(f"加载股票列表: {len(self.stock_list)} 只")
+            if self.config.target_symbols:
+                # 使用指定的目标股票列表
+                self.stock_list = self.config.target_symbols.copy()
+                logger.info(f"使用目标股票列表: {len(self.stock_list)} 只")
+                # 验证股票代码有效性
+                df_stock = self.pro_client.stock_basic(
+                    list_status='L',
+                    fields='ts_code,symbol,name,area,industry,market,list_date'
+                )
+                # 筛选出有效股票
+                valid_stocks = set(df_stock['ts_code'].tolist())
+                self.stock_list = [symbol for symbol in self.stock_list if symbol in valid_stocks]
+                logger.info(f"有效目标股票: {len(self.stock_list)} 只")
+            else:
+                # 根据市场范围加载股票列表
+                df_stock = self.pro_client.stock_basic(
+                    list_status='L',
+                    fields='ts_code,symbol,name,area,industry,market,list_date'
+                )
+
+                # 应用市场范围筛选
+                if self.config.market_scope != "all":
+                    market_filter = self.config.market_scope.upper()
+                    original_count = len(df_stock)
+
+                    if market_filter == "SH":
+                        # 沪市股票 (上交所 - 以.SH结尾)
+                        df_stock = df_stock[df_stock['ts_code'].str.endswith('.SH')]
+                    elif market_filter == "SZ":
+                        # 深市股票 (深交所 - 以.SZ结尾)
+                        df_stock = df_stock[df_stock['ts_code'].str.endswith('.SZ')]
+                    elif market_filter == "BJ":
+                        # 北交所股票 (北交所 - 以.BJ结尾)
+                        df_stock = df_stock[df_stock['ts_code'].str.endswith('.BJ')]
+                    elif market_filter == "CYB":
+                        # 创业板 (深交所创业板，通常以300开头)
+                        df_stock = df_stock[df_stock['ts_code'].str.endswith('.SZ') &
+                                        df_stock['symbol'].str.startswith('300')]
+                    elif market_filter == "KCB":
+                        # 科创板 (上交所科创板，通常以688开头)
+                        df_stock = df_stock[df_stock['ts_code'].str.endswith('.SH') &
+                                        df_stock['symbol'].str.startswith('688')]
+
+                    logger.info(f"应用市场筛选 {market_filter}: {original_count} -> {len(df_stock)} 只股票")
+
+                self.stock_list = df_stock['ts_code'].tolist()
+                logger.info(f"加载股票列表: {len(self.stock_list)} 只")
 
             # 保存股票基础信息
             stock_file = self.save_dir / "stock/basic" / "stock_basic.csv"
@@ -794,9 +906,9 @@ class TushareFullDataDownloader:
 
         # 生成文件名
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"{api_name}{suffix}_{timestamp}.parquet"
-        if self.config.save_format == "csv":
-            filename = f"{api_name}{suffix}_{timestamp}.csv"
+        filename = f"{api_name}{suffix}_{timestamp}.csv"  # 默认CSV格式
+        if self.config.save_format == "parquet":
+            filename = f"{api_name}{suffix}_{timestamp}.parquet"
 
         file_path = save_dir / filename
 
@@ -1246,12 +1358,13 @@ class TushareFullDataDownloader:
                 self.save_data(df, api_name)
 
         elif api_name.startswith("index") and not api_name.endswith("basic"):
-            # 指数数据
+            # 指数数据 - 下载所有指数
             if self.index_list:
                 date_range = self.calculate_date_range(api_name)
                 results = {}
+                logger.info(f"开始下载指数数据: {len(self.index_list)} 个指数")
 
-                for index_code in self.index_list[:50]:  # 限制数量避免过多积分消耗
+                for index_code in self.index_list:
                     df = self._download_with_retry(
                         api_name,
                         ts_code=index_code,
@@ -1266,26 +1379,26 @@ class TushareFullDataDownloader:
                     self.save_data(combined_df, api_name)
 
         elif frequency in ["daily", "weekly", "monthly"]:
-            # 股票行情数据
+            # 股票行情数据 - 下载所有筛选后的股票
             if self.stock_list:
                 date_range = self.calculate_date_range(api_name)
-                self.batch_download_stock_data(api_name, self.stock_list[:100], date_range)  # 限制数量
+                logger.info(f"开始下载 {api_name} 数据: {len(self.stock_list)} 只股票")
+                self.batch_download_stock_data(api_name, self.stock_list, date_range)
 
         elif frequency == "minute":
-            # 分钟数据（限制年数）
+            # 分钟数据 - 下载所有筛选后的股票
             if self.stock_list:
                 date_range = self.calculate_date_range(api_name)
-                # 只下载少量股票的分钟数据作为示例
-                sample_stocks = self.stock_list[:20]
-                self.batch_download_stock_data(api_name, sample_stocks, date_range)
+                logger.info(f"开始下载 {api_name} 分钟数据: {len(self.stock_list)} 只股票")
+                self.batch_download_stock_data(api_name, self.stock_list, date_range)
 
         elif frequency in ["quarterly", "event"]:
-            # 财务数据和事件数据
+            # 财务数据和事件数据 - 下载所有筛选后的股票
             if self.stock_list:
                 date_range = self.calculate_date_range(api_name)
-                # 财务数据分批下载，积分消耗较大
-                sample_stocks = self.stock_list[:50]
-                for stock in sample_stocks:
+                logger.info(f"开始下载 {api_name} 财务数据: {len(self.stock_list)} 只股票")
+
+                for stock in self.stock_list:
                     df = self._download_with_retry(
                         api_name,
                         ts_code=stock,

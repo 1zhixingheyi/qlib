@@ -15,7 +15,7 @@ tushare/
 ├── README.md                    # 本文档
 ├── tushare_main.py              # 主控制器和CLI入口
 ├── tushare_config.py            # 配置管理系统
-├── tushare_full_downloader.py   # 全能数据下载器（带进度显示）
+├── tushare_downloader.py   # 全能数据下载器（带进度显示）
 ├── tushare_scheduler.py         # 智能任务调度器
 ├── tushare_storage.py           # 高性能存储管理器
 ├── tushare_quality_manager.py   # 数据质量管理器
@@ -72,7 +72,7 @@ python tushare_main.py --mode full
 python tushare_main.py --mode scheduled
 
 # 数据质量检查
-python tushare_main.py --mode quality --data-path data.parquet
+python tushare_main.py --mode quality --data-path data.csv
 
 # 生成系统报告
 python tushare_main.py --mode report
@@ -86,6 +86,98 @@ python tushare_main.py --help
 - **1m/5m数据**: 下载最近3年历史数据
 - **其他数据**: 下载全部历史数据
 - **API优先级**: 高优先级数据优先下载
+
+## 🎯 指定股票下载
+
+### 方法1：使用单只股票脚本
+```bash
+# 下载单只股票数据
+python download_single_stock.py
+
+# 结果：只下载000001.SZ的数据
+📊 目标股票: ['000001.SZ']
+📈 成功API: 4
+❌ 失败API: 0
+```
+
+### 方法2：修改配置文件
+```python
+from tushare_downloader import TushareFullDataDownloader, DataDownloadConfig
+
+# 配置指定股票
+config = DataDownloadConfig(
+    token='your_token',
+    target_symbols=['000001.SZ', '000002.SZ', '600000.SH'],  # 指定股票列表
+    save_format='csv'
+)
+
+downloader = TushareFullDataDownloader(config)
+downloader.download_all_data(priority_range=(1, 2))
+```
+
+### 方法3：下载多只股票
+```python
+# 配置多只股票
+target_stocks = [
+    '000001.SZ',  # 平安银行
+    '000002.SZ',  # 万科A
+    '600000.SH',  # 浦发银行
+    '600036.SH',  # 招商银行
+    '000858.SZ'   # 五粮液
+]
+
+config = DataDownloadConfig(
+    target_symbols=target_stocks,
+    save_format='csv'
+)
+```
+
+## 🏛️ A股全市场下载
+
+### 方法1：下载核心数据（推荐）
+```bash
+# 下载A股核心数据（优先级1-2）
+python download_all_a_shares.py --mode core
+
+# 预计下载内容：
+# • 5,000+ 只股票的基础信息
+# • 日线、周线、月线行情数据
+# • 复权因子和基本面数据
+# • 涨跌停数据
+# 预计积分: 5,000-15,000分
+# 预计时间: 2-4小时
+# 预计数据量: 100GB-500GB
+```
+
+### 方法2：下载完整数据
+```bash
+# 下载A股完整数据（优先级1-6）
+python download_all_a_shares.py --mode extended
+
+# 下载内容包括：
+# • 核心数据（优先级1-2）
+# • 技术指标数据（优先级3-4）
+# • 行业概念数据（优先级5-6）
+# 预计积分: 15,000-30,000分
+# 预计时间: 6-12小时
+# 预计数据量: 500GB-1TB
+```
+
+### 方法3：限制股票数量下载
+```python
+# 限制前100只股票
+config = DataDownloadConfig(
+    target_symbols=None,  # 全部股票
+    save_format='csv',
+    max_workers=2,
+    request_delay=0.3
+)
+
+# 手动限制股票数量
+downloader = TushareFullDataDownloader(config)
+downloader.load_basic_info()
+downloader.stock_list = downloader.stock_list[:100]  # 只取前100只
+```
 
 ## ⚙️ 配置说明
 
