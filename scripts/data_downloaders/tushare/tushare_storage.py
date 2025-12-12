@@ -74,8 +74,8 @@ class CompressionType(Enum):
 class StorageConfig:
     """存储配置"""
     base_dir: Union[str, Path] = "tushare_storage"
-    default_format: StorageFormat = StorageFormat.PARQUET
-    default_compression: CompressionType = CompressionType.SNAPPY
+    default_format: StorageFormat = StorageFormat.CSV  # 改为CSV格式，避免依赖问题
+    default_compression: CompressionType = CompressionType.GZIP
     enable_compression: bool = True
     enable_caching: bool = True
     cache_size_mb: int = 1024
@@ -364,6 +364,12 @@ class TushareStorageManager:
     """Tushare存储管理器"""
 
     def __init__(self, config: StorageConfig):
+        # 处理字符串到枚举的转换
+        if isinstance(config.default_format, str):
+            config.default_format = StorageFormat(config.default_format)
+        if isinstance(config.default_compression, str):
+            config.default_compression = CompressionType(config.default_compression)
+
         self.config = config
         self.base_dir = Path(config.base_dir)
         self.base_dir.mkdir(parents=True, exist_ok=True)

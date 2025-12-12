@@ -1,0 +1,53 @@
+# AKShare全能数据下载系统依赖包
+# ===================================
+
+# 核心依赖
+akshare>=1.12.0          # AKShare金融数据接口
+pandas>=2.0.0            # 数据处理
+numpy>=1.24.0            # 数值计算
+
+# 存储和格式
+pyarrow>=14.0.0          # Parquet格式支持
+fastparquet>=0.8.0       # 备选Parquet引擎
+openpyxl>=3.1.0          # Excel支持（如需要）
+
+# 并发和性能
+tqdm>=4.65.0             # 进度条
+concurrent-futures>=3.1.1  # 并发处理（Python内置）
+
+# 调度和定时
+schedule>=1.2.0          # 定时任务
+
+# 日志和配置
+loguru>=0.7.0            # 高级日志
+python-dotenv>=1.0.0     # 环境变量管理
+
+# 可选依赖 - 数据库索引
+sqlite3                  # 数据库索引（Python内置）
+
+# 可选依赖 - Qlib集成
+pyqlib>=0.9.3            # Qlib量化框架（可选）
+
+# 可选依赖 - 加速处理
+numba>=0.58.0            # JIT编译加速（可选）
+dask>=2023.8.0           # 分布式数据处理（可选）
+
+# 开发和测试依赖（可选）
+pytest>=7.4.0           # 测试框架
+pytest-cov>=4.1.0       # 测试覆盖率
+black>=23.0.0            # 代码格式化
+flake8>=6.0.0            # 代码检查
+
+# 网络和HTTP
+requests>=2.31.0         # HTTP请求（AKShare依赖）
+urllib3>=2.0.0           # URL处理（AKShare依赖）
+
+# 数据验证
+jsonschema>=4.19.0       # JSON模式验证（可选）
+
+# 时间处理
+python-dateutil>=2.8.0   # 日期时间处理
+pytz>=2023.3             # 时区处理
+
+# 系统监控（可选）
+psutil>=5.9.0            # 系统资源监控

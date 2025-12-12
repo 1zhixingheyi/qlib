@@ -22,6 +22,29 @@ from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from loguru import logger
 
+# 导入统一下载工具
+try:
+    from ..download_utils import (
+        create_progress_manager,
+        create_simple_progress_manager,
+        create_detailed_progress_manager,
+        ProgressLevel,
+        TQDM_AVAILABLE,
+        TABULATE_AVAILABLE
+    )
+    UNIFIED_UTILS_AVAILABLE = True
+except ImportError:
+    UNIFIED_UTILS_AVAILABLE = False
+    TQDM_AVAILABLE = False
+    TABULATE_AVAILABLE = False
+
+# 导入配置管理器
+try:
+    from scripts.data_collector.config_manager import ConfigManager
+    CONFIG_MANAGER_AVAILABLE = True
+except ImportError:
+    CONFIG_MANAGER_AVAILABLE = False
+
 import pandas as pd
 import numpy as np
 try:
@@ -31,12 +54,12 @@ except ImportError:
     TUSHARE_AVAILABLE = False
     logger.error("Tushare未安装，请运行: pip install tushare")
 
-# 添加项目路径
-CUR_DIR = Path(__file__).resolve().parent
-sys.path.append(str(CUR_DIR.parent.parent))
+# 注释掉不必要的外部依赖导入
+# CUR_DIR = Path(__file__).resolve().parent
+# sys.path.append(str(CUR_DIR.parent.parent))
 
-from data_collector.base import BaseCollector
-from data_collector.config_manager import get_config_manager
+# from data_collector.base import BaseCollector
+# from data_collector.config_manager import get_config_manager
 
 
 @dataclass
@@ -46,13 +69,9 @@ class DataDownloadConfig:
     save_dir: Union[str, Path] = "tushare_full_data"
     token: Optional[str] = None
 
-    # 数据范围配置
+    # 数据范围配置 - 现在从ConfigManager统一时间配置获取
     start_date: Optional[str] = None  # 格式: YYYYMMDD
     end_date: Optional[str] = None    # 格式: YYYYMMDD
-
-    # 频率配置（根据要求：1m、5m下载3年，其他全历史）
-    minute_data_years: int = 3       # 分钟数据下载年数
-    full_history_data: bool = True   # 其他数据下载全部历史
 
     # 并发配置
     max_workers: int = 5
@@ -72,12 +91,35 @@ class DataDownloadConfig:
     enable_duplicate_check: bool = True
 
     # 存储配置
-    save_format: str = "parquet"     # parquet, csv, hdf5
+    save_format: str = "csv"        # parquet, csv, hdf5
     compress_data: bool = True
 
-    # 其他配置
+    # 进度显示配置
     enable_progress_bar: bool = True
+    show_data_preview: bool = True
+    preview_rows: int = 5
+    progress_preset: str = "default"  # default, detailed, minimal, quiet, silent
+
+    # 其他配置
     log_level: str = "INFO"
+
+    def __post_init__(self):
+        """初始化后处理，从统一配置加载时间设置"""
+        if CONFIG_MANAGER_AVAILABLE:
+            try:
+                config_manager = ConfigManager(load_data_config=True)
+                time_config = config_manager.get_time_config()
+
+                # 如果没有显式设置时间范围，使用统一配置
+                if not self.start_date and not self.end_date:
+                    # 时间配置将由具体使用时根据频率动态获取
+                    pass
+
+                logger.debug("已加载统一时间配置")
+            except Exception as e:
+                logger.warning(f"加载统一时间配置失败: {e}")
+        else:
+            logger.warning("ConfigManager不可用，使用默认配置")
 
 
 class TushareAPIDefinition:
@@ -539,15 +581,22 @@ class TushareFullDataDownloader:
         self.index_list = []
         self.fund_list = []
 
-        # 数据质量统计
-        self.download_stats = {
-            'total_apis': 0,
-            'successful_apis': 0,
-            'failed_apis': 0,
-            'total_records': 0,
-            'total_points_used': 0,
-            'start_time': datetime.now().isoformat()
-        }
+        # 初始化统一下载工具进度管理器
+        self.progress_manager = None
+        if UNIFIED_UTILS_AVAILABLE and config.enable_progress_bar:
+            try:
+                # 根据配置选择进度级别
+                level = 'detailed' if config.log_level.upper() == 'DEBUG' else 'normal'
+                self.progress_manager = create_progress_manager(
+                    level=level,
+                    api_token=config.token
+                )
+                logger.info(f"已启用统一下载工具，进度级别: {level}")
+            except Exception as e:
+                logger.warning(f"统一下载工具初始化失败: {e}")
+                self.progress_manager = None
+        else:
+            self.progress_manager = None
 
     def _init_client(self):
         """初始化Tushare Pro客户端"""
@@ -555,16 +604,28 @@ class TushareFullDataDownloader:
             raise ImportError("Tushare未安装，请运行: pip install tushare")
 
         if not self.config.token:
-            # 尝试从环境变量读取
+            # 尝试从配置文件读取
             try:
-                config_manager = get_config_manager()
-                tushare_config = config_manager.get_tushare_config()
-                self.config.token = tushare_config.get('token')
-            except Exception:
-                pass
+                if CONFIG_MANAGER_AVAILABLE:
+                    config_manager = ConfigManager(load_data_config=True)
+                    tushare_config = config_manager.get_tushare_config()
+                    token = tushare_config.get('token')
+                    if token:
+                        self.config.token = token
+                        logger.info("✅ 从.env.data文件成功加载Tushare token")
+                    else:
+                        logger.warning("⚠️  .env.data文件中未找到Tushare token")
+                else:
+                    # 从环境变量读取
+                    token = os.environ.get('TUSHARE_TOKEN')
+                    if token:
+                        self.config.token = token
+                        logger.info("✅ 从环境变量成功加载Tushare token")
+            except Exception as e:
+                logger.warning(f"加载Tushare token时出错: {e}")
 
         if not self.config.token:
-            raise ValueError("未配置Tushare token，请在配置中提供或设置环境变量")
+            raise ValueError("未配置Tushare token。请在.env.data文件中配置TUSHARE_TOKEN=your_token_here")
 
         try:
             self.pro_client = ts.pro_api(self.config.token)
@@ -605,8 +666,8 @@ class TushareFullDataDownloader:
             logger.info(f"加载股票列表: {len(self.stock_list)} 只")
 
             # 保存股票基础信息
-            stock_file = self.save_dir / "stock/basic" / "stock_basic.parquet"
-            df_stock.to_parquet(stock_file, compression='snappy')
+            stock_file = self.save_dir / "stock/basic" / "stock_basic.csv"
+            df_stock.to_csv(stock_file, index=False, encoding='utf-8-sig')
 
             # 2. 加载指数列表
             df_index = self.pro_client.index_basic(market='SSE,SW,SZSE')
@@ -615,8 +676,8 @@ class TushareFullDataDownloader:
                 logger.info(f"加载指数列表: {len(self.index_list)} 个")
 
                 # 保存指数基础信息
-                index_file = self.save_dir / "index/basic" / "index_basic.parquet"
-                df_index.to_parquet(index_file, compression='snappy')
+                index_file = self.save_dir / "index/basic" / "index_basic.csv"
+                df_index.to_csv(index_file, index=False, encoding='utf-8-sig')
 
             # 3. 加载基金列表（可选）
             try:
@@ -626,8 +687,8 @@ class TushareFullDataDownloader:
                     logger.info(f"加载基金列表: {len(self.fund_list)} 只")
 
                     # 保存基金基础信息
-                    fund_file = self.save_dir / "fund/basic" / "fund_basic.parquet"
-                    df_fund.to_parquet(fund_file, compression='snappy')
+                    fund_file = self.save_dir / "fund/basic" / "fund_basic.csv"
+                    df_fund.to_csv(fund_file, index=False, encoding='utf-8-sig')
             except Exception as e:
                 logger.warning(f"加载基金列表失败: {e}")
 
@@ -638,8 +699,8 @@ class TushareFullDataDownloader:
                 end_date=datetime.now().strftime('%Y%m%d')
             )
             if not trade_cal.empty:
-                cal_file = self.save_dir / "market/calendar" / "trade_cal.parquet"
-                trade_cal.to_parquet(cal_file, compression='snappy')
+                cal_file = self.save_dir / "market/calendar" / "trade_cal.csv"
+                trade_cal.to_csv(cal_file, index=False, encoding='utf-8-sig')
                 logger.info(f"加载交易日历: {len(trade_cal)} 条记录")
 
             logger.info("基础信息加载完成")
@@ -649,31 +710,44 @@ class TushareFullDataDownloader:
             raise
 
     def calculate_date_range(self, api_name: str) -> Tuple[str, str]:
-        """根据API配置计算日期范围"""
+        """根据API配置计算日期范围 - 使用统一时间配置"""
         api_info = TushareAPIDefinition.get_api_info(api_name)
         frequency = api_info.get("frequency", "daily")
-        years_history = api_info.get("years_history", "all")
 
+        # 如果配置了自定义日期范围，优先使用
+        if self.config.start_date and self.config.end_date:
+            return self.config.start_date, self.config.end_date
+
+        # 使用统一时间配置
+        if CONFIG_MANAGER_AVAILABLE:
+            try:
+                config_manager = ConfigManager(load_data_config=True)
+
+                # 频率映射到ConfigManager支持的格式
+                freq_map = {
+                    "daily": "1d",
+                    "weekly": "1w",
+                    "monthly": "1M",
+                    "minute": "1m",  # 默认分钟数据为1分钟
+                }
+
+                config_freq = freq_map.get(frequency, "1d")
+                return config_manager.get_time_range(config_freq)
+
+            except Exception as e:
+                logger.warning(f"获取统一时间配置失败: {e}")
+
+        # 回退到原有逻辑
         end_date = datetime.now()
+        years_history = api_info.get("years_history", "all")
 
         if years_history == "all":
             # 全历史数据
             start_date = datetime(1990, 1, 1)  # A股市场起始
         elif isinstance(years_history, int):
-            if frequency in ["minute"]:
-                # 分钟数据下载指定年数
-                start_date = end_date - timedelta(days=years_history * 365)
-            else:
-                # 其他数据也下载指定年数
-                start_date = end_date - timedelta(days=years_history * 365)
+            start_date = end_date - timedelta(days=years_history * 365)
         else:
             start_date = end_date - timedelta(days=365)  # 默认1年
-
-        # 如果配置了自定义日期范围，优先使用
-        if self.config.start_date:
-            start_date = datetime.strptime(self.config.start_date, "%Y%m%d")
-        if self.config.end_date:
-            end_date = datetime.strptime(self.config.end_date, "%Y%m%d")
 
         return start_date.strftime("%Y%m%d"), end_date.strftime("%Y%m%d")
 
@@ -782,11 +856,42 @@ class TushareFullDataDownloader:
             if df is not None and not df.empty:
                 # 更新积分使用量
                 self.points_used += points_cost
-                self.download_stats['total_records'] += len(df)
+                # 更新统一下载工具统计
+                if self.progress_manager:
+                    self.progress_manager.update_stats(data_points=len(df))
+                else:
+                    # 兼容旧版本统计方式
+                    if not hasattr(self, '_total_records'):
+                        self._total_records = 0
+                    self._total_records += len(df)
+
+                # 更新统一下载工具统计
+                if self.progress_manager:
+                    try:
+                        self.progress_manager.update_stats(
+                            successful=1,
+                            data_points=len(df)
+                        )
+                        self.progress_manager.log_api_call(
+                            api_name=api_name,
+                            points=points_cost,
+                            data_points=len(df),
+                            is_pro=True
+                        )
+                    except Exception as e:
+                        logger.warning(f"统一下载工具统计更新失败: {e}")
+
                 logger.debug(f"下载 {api_name}: {len(df)} 条记录，消耗 {points_cost} 积分")
 
                 return df
             else:
+                # 更新失败统计
+                if self.progress_manager:
+                    try:
+                        self.progress_manager.update_stats(failed=1)
+                    except Exception as e:
+                        logger.warning(f"统一下载工具统计更新失败: {e}")
+
                 logger.warning(f"{api_name} 返回空数据")
                 return pd.DataFrame()
 
@@ -806,9 +911,22 @@ class TushareFullDataDownloader:
 
         logger.info(f"开始批量下载 {api_name}: {len(stock_list)} 只股票")
 
+        # 创建统一下载工具进度条
+        batch_progress = None
+        if self.progress_manager and TQDM_AVAILABLE:
+            try:
+                batch_progress = self.progress_manager.create_overall_progress(
+                    total_stocks=len(stock_list),
+                    description=f"下载{api_name}数据"
+                )
+                logger.info("已启用实时进度条")
+            except Exception as e:
+                logger.warning(f"进度条创建失败: {e}")
+
         # 分批处理
         batch_size = self.config.batch_size
         total_batches = (len(stock_list) + batch_size - 1) // batch_size
+        processed_count = 0
 
         for batch_idx in range(total_batches):
             start_idx = batch_idx * batch_size
@@ -848,10 +966,24 @@ class TushareFullDataDownloader:
                         df = future.result()
                         if df is not None and not df.empty:
                             batch_results[stock] = df
+
+                            # 使用统一下载工具显示数据预览
+                            if self.progress_manager:
+                                try:
+                                    self.progress_manager.show_data_preview(stock, api_name, df, "Tushare")
+                                except Exception as e:
+                                    logger.warning(f"统一下载工具数据预览失败: {e}")
                     except Exception as e:
                         logger.error(f"下载 {stock} 失败: {e}")
 
                 results.update(batch_results)
+
+                # 更新进度条
+                if batch_progress:
+                    try:
+                        batch_progress.update(len(batch_stocks))
+                    except Exception as e:
+                        logger.warning(f"进度条更新失败: {e}")
 
                 # 保存当前批次结果
                 if batch_results:
@@ -862,6 +994,13 @@ class TushareFullDataDownloader:
                 # 请求间隔
                 if batch_idx < total_batches - 1:
                     time.sleep(self.config.request_delay)
+
+        # 关闭进度条
+        if batch_progress:
+            try:
+                batch_progress.close()
+            except Exception as e:
+                logger.warning(f"进度条关闭失败: {e}")
 
         logger.info(f"{api_name} 批量下载完成: {len(results)} 只股票成功")
         return results
@@ -887,6 +1026,126 @@ class TushareFullDataDownloader:
 
         return None
 
+    def _download_single_api_with_preview(self, api_name: str, api_info: Dict) -> Optional[Tuple[pd.DataFrame, int, int]]:
+        """下载单个API数据并返回用于进度显示的信息"""
+        frequency = api_info.get("frequency", "daily")
+        points_cost = api_info.get("points", 1)
+
+        # 检查积分限制
+        if self.points_used + points_cost > self.config.daily_points_limit:
+            logger.warning(f"积分不足，跳过 {api_name} (需要 {points_cost} 积分)")
+            return None
+
+        total_records = 0
+        total_points = 0
+        result_df = None
+
+        try:
+            if api_name in ["stock_basic", "index_basic", "concept", "industry", "trade_cal"]:
+                # 一次性数据
+                df = self._download_with_retry(api_name)
+                if df is not None and not df.empty:
+                    result_df = df
+                    total_records = len(df)
+                    total_points = points_cost
+                    self.save_data(df, api_name)
+
+            elif api_name.startswith("index") and not api_name.endswith("basic"):
+                # 指数数据 - 采样下载以获取预览
+                if self.index_list:
+                    date_range = self.calculate_date_range(api_name)
+                    sample_index = self.index_list[0]  # 只取第一个作为预览
+                    df = self._download_with_retry(
+                        api_name,
+                        ts_code=sample_index,
+                        start_date=date_range[0],
+                        end_date=date_range[1]
+                    )
+                    if df is not None and not df.empty:
+                        result_df = df
+                        total_records = len(df)
+                        total_points = points_cost
+                        # 这里只保存预览数据，实际批量下载在原方法中进行
+                        self.save_data(df, f"{api_name}_preview")
+
+            elif frequency in ["daily", "weekly", "monthly"]:
+                # 股票行情数据 - 采样下载
+                if self.stock_list:
+                    date_range = self.calculate_date_range(api_name)
+                    sample_stock = self.stock_list[0]  # 只取第一只股票作为预览
+                    df = self._download_with_retry(
+                        api_name,
+                        ts_code=sample_stock,
+                        start_date=date_range[0],
+                        end_date=date_range[1]
+                    )
+                    if df is not None and not df.empty:
+                        result_df = df
+                        total_records = len(df)
+                        total_points = points_cost
+                        self.save_data(df, f"{api_name}_preview")
+
+            elif frequency == "minute":
+                # 分钟数据 - 采样下载
+                if self.stock_list:
+                    date_range = self.calculate_date_range(api_name)
+                    sample_stock = self.stock_list[0]
+                    df = self._download_with_retry(
+                        api_name,
+                        ts_code=sample_stock,
+                        start_date=date_range[0],
+                        end_date=date_range[1],
+                        freq='1min'
+                    )
+                    if df is not None and not df.empty:
+                        result_df = df
+                        total_records = len(df)
+                        total_points = points_cost
+                        self.save_data(df, f"{api_name}_preview")
+
+            elif frequency in ["quarterly", "event"]:
+                # 财务数据 - 采样下载
+                if self.stock_list:
+                    date_range = self.calculate_date_range(api_name)
+                    sample_stock = self.stock_list[0]
+                    df = self._download_with_retry(
+                        api_name,
+                        ts_code=sample_stock,
+                        start_date=date_range[0],
+                        end_date=date_range[1]
+                    )
+                    if df is not None and not df.empty:
+                        result_df = df
+                        total_records = len(df)
+                        total_points = points_cost
+                        self.save_data(df, f"{api_name}_preview")
+
+            else:
+                # 其他类型的API
+                df = self._download_with_retry(api_name)
+                if df is not None and not df.empty:
+                    result_df = df
+                    total_records = len(df)
+                    total_points = points_cost
+                    self.save_data(df, api_name)
+
+            # 更新积分使用量
+            self.points_used += total_points
+            # 更新统一下载工具统计
+            if self.progress_manager:
+                self.progress_manager.update_stats(data_points=total_records)
+            else:
+                # 兼容旧版本统计方式
+                if not hasattr(self, '_total_records'):
+                    self._total_records = 0
+                self._total_records += total_records
+
+            return result_df, total_records, total_points
+
+        except Exception as e:
+            logger.error(f"下载API {api_name} 预览数据失败: {e}")
+            raise
+
     def download_all_data(self, priority_range: Tuple[int, int] = (1, 5)):
         """下载所有数据"""
         logger.info("开始全能数据下载...")
@@ -899,9 +1158,23 @@ class TushareFullDataDownloader:
 
         # 获取指定优先级的API列表
         apis_to_download = TushareAPIDefinition.get_apis_by_priority(*priority_range)
-        self.download_stats['total_apis'] = len(apis_to_download)
+        # 初始化统计信息
+        if not hasattr(self, '_successful_apis'):
+            self._successful_apis = 0
+            self._failed_apis = 0
+            self._total_records = 0
+
+        # 更新统一下载工具目标总数
+        if self.progress_manager:
+            self.progress_manager.stats.total_stocks = len(apis_to_download)
 
         logger.info(f"准备下载 {len(apis_to_download)} 个API接口")
+
+        # 初始化进度显示
+        if self.progress_manager:
+            # 使用新的统一下载工具进度显示
+            logger.info(f"开始下载 {len(apis_to_download)} 个API接口")
+        # 旧版本progress_display已移除，使用新的统一下载工具
 
         # 按优先级分组下载
         for priority in sorted(set(api.get('priority', 5) for api in apis_to_download.values())):
@@ -910,16 +1183,51 @@ class TushareFullDataDownloader:
             logger.info(f"开始下载优先级 {priority} 的API: {list(priority_apis.keys())}")
 
             for api_name, api_info in priority_apis.items():
+                success = False
+                records_count = 0
+                points_used = 0
+                error_msg = None
+                data_preview = None
+
                 try:
-                    self._download_single_api(api_name, api_info)
-                    self.download_stats['successful_apis'] += 1
+                    # 尝试下载数据并获取预览
+                    result = self._download_single_api_with_preview(api_name, api_info)
+                    if result:
+                        df, records_count, points_used = result
+                        success = True
+                        if df is not None and len(df) > 0 and self.config.show_data_preview:
+                            data_preview = df.head(self.config.preview_rows)
+
+                    # 更新成功统计
+                    if self.progress_manager:
+                        self.progress_manager.update_stats(successful=1)
+                    else:
+                        self._successful_apis += 1
 
                 except Exception as e:
                     logger.error(f"下载API {api_name} 失败: {e}")
-                    self.download_stats['failed_apis'] += 1
+                    # 更新失败统计
+                    if self.progress_manager:
+                        self.progress_manager.update_stats(failed=1)
+                    else:
+                        self._failed_apis += 1
+                    error_msg = str(e)
+
+                # 更新进度显示 - 使用新的统一下载工具
+                if self.progress_manager:
+                    # 新的统一下载工具已经自动处理进度显示
+                    if data_preview is not None:
+                        logger.info(f"📊 {api_name} 数据预览:\n{data_preview.to_string()}")
 
                 # API间间隔
                 time.sleep(self.config.request_delay)
+
+        # 完成进度显示
+        if self.progress_manager:
+            logger.info("统一下载工具统计:")
+            final_stats = self.progress_manager.get_stats()
+            logger.info(f"成功: {final_stats['successful_downloads']}, 失败: {final_stats['failed_downloads']}")
+            logger.info(f"数据点: {final_stats['total_data_points']}, API积分: {final_stats['total_api_points']}")
 
         # 生成下载报告
         self._generate_download_report()
@@ -991,13 +1299,52 @@ class TushareFullDataDownloader:
 
         logger.info(f"完成下载 {api_name}")
 
+    def _get_legacy_download_stats(self) -> Dict[str, Any]:
+        """获取兼容旧版本的下载统计信息"""
+        if self.progress_manager:
+            # 使用新的统一下载工具统计
+            stats = self.progress_manager.get_stats()
+            # 兼容旧字段名映射
+            return {
+                'start_time': datetime.fromtimestamp(stats['start_time']).isoformat(),
+                'successful_apis': stats['api_calls'],
+                'failed_apis': stats['failed_downloads'],
+                'total_apis': stats['api_calls'] + stats['failed_downloads'],
+                'total_records': stats['total_data_points'],
+                'total_points_used': stats['total_api_points'],
+                'total_files': stats['successful_downloads']
+            }
+        else:
+            # 如果没有进度管理器，使用基本的统计
+            end_time = time.time()
+            return {
+                'start_time': datetime.fromtimestamp(self.start_time).isoformat(),
+                'successful_apis': getattr(self, '_successful_apis', 0),
+                'failed_apis': getattr(self, '_failed_apis', 0),
+                'total_apis': getattr(self, '_successful_apis', 0) + getattr(self, '_failed_apis', 0),
+                'total_records': getattr(self, '_total_records', 0),
+                'total_points_used': self.points_used,
+                'total_files': getattr(self, '_successful_apis', 0)
+            }
+
     def _generate_download_report(self):
         """生成下载报告"""
         end_time = datetime.now()
-        duration = end_time - datetime.fromisoformat(self.download_stats['start_time'])
+        download_stats = self._get_legacy_download_stats()
+
+        # 解析开始时间
+        try:
+            if isinstance(download_stats['start_time'], str):
+                start_time = datetime.fromisoformat(download_stats['start_time'])
+            else:
+                start_time = datetime.fromtimestamp(download_stats['start_time'])
+        except:
+            start_time = datetime.fromtimestamp(self.start_time)
+
+        duration = end_time - start_time
 
         report = {
-            "download_summary": self.download_stats,
+            "download_summary": download_stats,
             "configuration": {
                 "save_directory": str(self.save_dir),
                 "data_format": self.config.save_format,
@@ -1007,14 +1354,14 @@ class TushareFullDataDownloader:
             },
             "performance": {
                 "total_duration_minutes": duration.total_seconds() / 60,
-                "apis_per_minute": self.download_stats['successful_apis'] / (duration.total_seconds() / 60) if duration.total_seconds() > 0 else 0,
-                "records_per_minute": self.download_stats['total_records'] / (duration.total_seconds() / 60) if duration.total_seconds() > 0 else 0,
-                "points_efficiency": self.download_stats['total_points_used'] / self.download_stats['total_records'] if self.download_stats['total_records'] > 0 else 0
+                "apis_per_minute": download_stats['successful_apis'] / (duration.total_seconds() / 60) if duration.total_seconds() > 0 else 0,
+                "records_per_minute": download_stats['total_records'] / (duration.total_seconds() / 60) if duration.total_seconds() > 0 else 0,
+                "points_efficiency": download_stats['total_points_used'] / download_stats['total_records'] if download_stats['total_records'] > 0 else 0
             },
             "data_quality": {
-                "successful_apis": self.download_stats['successful_apis'],
-                "failed_apis": self.download_stats['failed_apis'],
-                "success_rate": self.download_stats['successful_apis'] / self.download_stats['total_apis'] if self.download_stats['total_apis'] > 0 else 0
+                "successful_apis": download_stats['successful_apis'],
+                "failed_apis": download_stats['failed_apis'],
+                "success_rate": download_stats['successful_apis'] / download_stats['total_apis'] if download_stats['total_apis'] > 0 else 0
             },
             "generated_at": end_time.isoformat()
         }
@@ -1029,8 +1376,8 @@ class TushareFullDataDownloader:
         logger.info("数据下载报告")
         logger.info("=" * 60)
         logger.info(f"总耗时: {duration}")
-        logger.info(f"成功API: {self.download_stats['successful_apis']}/{self.download_stats['total_apis']}")
-        logger.info(f"总记录数: {self.download_stats['total_records']:,}")
+        logger.info(f"成功API: {download_stats['successful_apis']}/{download_stats['total_apis']}")
+        logger.info(f"总记录数: {download_stats['total_records']:,}")
         logger.info(f"总积分消耗: {self.points_used:,}")
         logger.info(f"数据保存位置: {self.save_dir}")
         logger.info(f"报告文件: {report_file}")

@@ -30,8 +30,9 @@ import numpy as np
 import sys
 sys.path.append(str(Path(__file__).parent.parent))
 
-from data_collector.base import BaseCollector
-from data_collector.config_manager import get_config_manager
+# 注释掉不必要的外部依赖导入
+# from data_collector.base import BaseCollector
+# from data_collector.config_manager import get_config_manager
 from tushare_full_downloader import TushareFullDataDownloader, DataDownloadConfig, TushareAPIDefinition
 
 

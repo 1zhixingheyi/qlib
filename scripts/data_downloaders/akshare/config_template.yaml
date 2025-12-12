@@ -1,0 +1,136 @@
+# AKShare全能数据下载系统配置文件模板
+# ==================================
+
+# 基础配置
+basic:
+  # 数据存储目录
+  data_dir: "E:/Database/.qlib/akshare_data"
+
+  # 下载配置
+  max_workers: 12              # 最大并发线程数
+  retry_times: 3               # 失败重试次数
+  request_delay: 0.5          # 请求间隔（秒）
+  timeout: 30                  # 请求超时时间（秒）
+
+  # 数据格式
+  save_format: "parquet"       # 保存格式：csv, parquet
+  compress: true               # 是否压缩数据
+
+# 下载策略
+download_strategy:
+  # 高频数据配置
+  high_freq_periods:           # 高频数据周期
+    - "1m"
+    - "5m"
+    - "15m"
+    - "30m"
+    - "60m"
+
+  high_freq_years: 3           # 高频数据下载年数
+  low_freq_all_history: true    # 低频数据下载全部历史
+
+  # 下载分类
+  categories:
+    - "股票数据"
+    - "期货数据"
+    - "基金数据"
+    - "指数数据"
+    - "宏观债券"
+    - "板块数据"
+
+  # 限制配置（测试用）
+  limit_stocks: null           # 限制股票数量
+  limit_categories: null       # 限制分类数量
+
+# 质量控制
+quality_control:
+  enable_quality_check: true   # 启用数据质量检查
+  min_data_rows: 10            # 最小数据行数
+  max_null_ratio: 0.15         # 最大空值比例
+  validate_prices: true        # 验证价格数据
+  min_price: 0.01              # 最小价格
+  max_price_change: 0.5        # 最大涨跌幅
+  remove_duplicates: true      # 移除重复数据
+  fill_missing: true           # 填充缺失值
+
+# 数据处理
+data_processing:
+  enable_processing: true      # 启用数据处理
+  create_index: true           # 创建数据索引
+  chunk_size: 10000            # 分块处理大小
+
+  # 格式转换
+  standardize_columns: true    # 标准化列名
+  convert_to_qlib: true        # 转换为Qlib格式
+
+  # 数据验证
+  date_validation: true        # 日期验证
+  symbol_validation: true      # 股票代码验证
+
+# 监控和日志
+monitoring:
+  enable_progress: true         # 显示进度条
+  enable_detailed_logging: true # 详细日志
+  generate_report: true         # 生成报告
+
+  # 日志配置
+  log_level: "INFO"             # 日志级别
+  log_file: "akshare_downloader.log"
+  log_rotation: "daily"         # 日志轮转
+  log_retention: 30             # 日志保留天数
+
+# 定时任务
+scheduler:
+  enable_scheduler: false       # 启用定时任务
+
+  # 定时配置
+  tasks:
+    - name: "daily_update"
+      schedule: "daily"
+      time: "02:00"
+      categories: ["股票数据", "指数数据"]
+
+    - name: "weekly_full"
+      schedule: "weekly"
+      day: "sunday"
+      time: "03:00"
+      categories: "all"
+
+# 性能优化
+performance:
+  # 内存配置
+  memory_limit: "4GB"          # 内存限制
+  batch_size: 50               # 批处理大小
+
+  # 缓存配置
+  enable_cache: true            # 启用缓存
+  cache_size: 1000              # 缓存大小
+  cache_ttl: 3600              # 缓存过期时间（秒）
+
+# 高级配置
+advanced:
+  # 代理设置（如需要）
+  proxy:
+    enabled: false
+    http: null
+    https: null
+
+  # API设置
+  api:
+    rate_limit: 100             # API速率限制（每分钟）
+    timeout: 60                 # API超时时间
+    verify_ssl: true            # SSL验证
+
+  # 错误处理
+  error_handling:
+    max_retries: 3              # 最大重试次数
+    retry_delay: 5              # 重试延迟
+    exponential_backoff: true   # 指数退避
+    continue_on_error: true     # 出错时继续
+
+# Qlib集成（可选）
+qlib_integration:
+  enable_qlib: false            # 启用Qlib集成
+  qlib_provider_uri: "127.0.0.1"  # Qlib提供者URI
+  create_qlib_instruments: true  # 创建Qlib股票列表
+  qlib_format_only: true         # 仅转换为Qlib格式

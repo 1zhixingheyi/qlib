@@ -1,0 +1,63 @@
+{
+  "created_time": "2025-12-11T23:40:18.771378",
+  "data_dir": "test_akshare_download",
+  "statistics": {
+    "total_requests": 8,
+    "successful_downloads": 5,
+    "failed_downloads": 3,
+    "total_rows": 23092,
+    "total_size_mb": 1.2859573364257812
+  },
+  "files": [
+    {
+      "category": "宏观数据",
+      "filename": "macro_CPI_20251211.csv",
+      "file_path": "test_akshare_download\\宏观数据\\macro_CPI_20251211.csv",
+      "size_bytes": 20767,
+      "size_mb": 0.019804954528808594,
+      "modified_time": "2025-12-11T23:40:15.289084",
+      "columns": 13,
+      "rows": 215
+    },
+    {
+      "category": "宏观数据",
+      "filename": "macro_GDP_20251211.csv",
+      "file_path": "test_akshare_download\\宏观数据\\macro_GDP_20251211.csv",
+      "size_bytes": 5878,
+      "size_mb": 0.0056056976318359375,
+      "modified_time": "2025-12-11T23:40:15.930044",
+      "columns": 9,
+      "rows": 79
+    },
+    {
+      "category": "指数数据",
+      "filename": "index_sh000001_20251211.csv",
+      "file_path": "test_akshare_download\\指数数据\\index_sh000001_20251211.csv",
+      "size_bytes": 488187,
+      "size_mb": 0.46557140350341797,
+      "modified_time": "2025-12-11T23:40:12.813482",
+      "columns": 6,
+      "rows": 8541
+    },
+    {
+      "category": "指数数据",
+      "filename": "index_sh000300_20251211.csv",
+      "file_path": "test_akshare_download\\指数数据\\index_sh000300_20251211.csv",
+      "size_bytes": 334826,
+      "size_mb": 0.31931495666503906,
+      "modified_time": "2025-12-11T23:40:14.603064",
+      "columns": 6,
+      "rows": 5808
+    },
+    {
+      "category": "指数数据",
+      "filename": "index_sz399001_20251211.csv",
+      "file_path": "test_akshare_download\\指数数据\\index_sz399001_20251211.csv",
+      "size_bytes": 498766,
+      "size_mb": 0.4756603240966797,
+      "modified_time": "2025-12-11T23:40:13.712486",
+      "columns": 6,
+      "rows": 8449
+    }
+  ]
+}

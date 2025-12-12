@@ -1,0 +1,40 @@
+{
+  "test_time": "2025-12-11T23:38:10.687136",
+  "akshare_version": "1.17.35",
+  "test_results": {
+    "stock_zh_a_hist": {
+      "status": "error",
+      "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+      "category": "股票数据"
+    },
+    "stock_zh_index_daily": {
+      "status": "error",
+      "error": "stock_zh_index_daily() got an unexpected keyword argument 'start_date'",
+      "category": "指数数据"
+    },
+    "macro_china_cpi": {
+      "status": "error",
+      "error": "macro_china_cpi() got an unexpected keyword argument 'start_date'",
+      "category": "宏观数据"
+    }
+  },
+  "summary": {
+    "total_interfaces": 3,
+    "successful": 0,
+    "failed": 3
+  },
+  "category_statistics": {
+    "股票数据": {
+      "total": 1,
+      "success": 0
+    },
+    "指数数据": {
+      "total": 1,
+      "success": 0
+    },
+    "宏观数据": {
+      "total": 1,
+      "success": 0
+    }
+  }
+}

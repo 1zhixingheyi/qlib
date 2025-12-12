@@ -1,0 +1,15 @@
+{
+  "data_dir": "./test_akshare_data",
+  "max_workers": 4,
+  "save_format": "csv",
+  "categories": [
+    "股票数据",
+    "指数数据",
+    "基金数据"
+  ],
+  "high_freq_periods": [
+    "1m",
+    "5m"
+  ],
+  "high_freq_years": 3
+}
