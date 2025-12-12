@@ -596,12 +596,12 @@ class TushareQualityManager:
                 continue
 
             if df[col].dtype in ['float64', 'int64']:
-                # 数值列：使用前向填充
-                df[col].fillna(method='ffill', inplace=True)
-                df[col].fillna(method='bfill', inplace=True)
+                # 数值列：使用前向填充（Pandas 3.0兼容方式）
+                df[col] = df[col].ffill()
+                df[col] = df[col].bfill()
             else:
                 # 字符串列：使用默认值
-                df[col].fillna('UNKNOWN', inplace=True)
+                df[col] = df[col].fillna('UNKNOWN')
 
     def _handle_duplicate_rows(self, df: pd.DataFrame, issue: QualityIssue):
         """处理重复行"""

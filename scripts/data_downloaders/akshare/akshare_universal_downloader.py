@@ -213,8 +213,8 @@ class DataSourceRegistry:
                 "required_params": ["symbol"],
                 "optional_params": {"period": "daily", "adjust": "qfq"}
             },
-            "stock_zh_a_hist_min": {
-                "func": ak.stock_zh_a_hist_min,
+            "stock_zh_a_hist_min_em": {
+                "func": ak.stock_zh_a_hist_min_em,
                 "category": "A股分钟线",
                 "frequency": "1m",
                 "description": "A股分钟级历史行情数据",
@@ -237,14 +237,14 @@ class DataSourceRegistry:
                 "required_params": ["symbol"],
                 "optional_params": {}
             },
-            "stock_zh_a_factor": {
-                "func": ak.stock_zh_a_factor,
-                "category": "A股因子",
-                "frequency": "daily",
-                "description": "A股因子数据",
-                "required_params": ["symbol"],
-                "optional_params": {}
-            },
+            # "stock_zh_a_factor": {
+            #     "func": ak.stock_zh_a_factor,
+            #     "category": "A股因子",
+            #     "frequency": "daily",
+            #     "description": "A股因子数据",
+            #     "required_params": ["symbol"],
+            #     "optional_params": {}
+            # },
             # 港股数据
             "stock_hk_spot": {
                 "func": ak.stock_hk_spot,
@@ -918,7 +918,6 @@ def main():
         max_workers=8,
         retry_times=3,
         high_freq_periods=["1m", "5m"],
-        high_freq_years=3,
         save_format="parquet",
         data_dir="E:/Database/.qlib/akshare_data"
     )

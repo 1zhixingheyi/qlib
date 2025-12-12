@@ -1,6 +1,49 @@
-# 统一下载工具包
+# 数据下载器系统
 
-集成了基础进度显示、企业级功能、Tushare特定功能的统一工具包。
+集成Tushare、AKShare、QMT三大数据源的统一下载系统，支持统一配置管理和企业级功能。
+
+## 📋 系统架构
+
+**完整架构图**: [架构图.md](架构图.md)
+
+### 核心特性
+- **统一配置管理**: ConfigManager集中管理所有配置
+- **多数据源支持**: Tushare Pro、AKShare、QMT
+- **数据质量控制**: 实时验证和质量报告
+- **高性能存储**: 支持多种格式和缓存机制
+
+### 架构概览
+```mermaid
+graph LR
+    subgraph "配置层"
+        ENV[.env.data]
+        CM[ConfigManager]
+    end
+
+    subgraph "下载器层"
+        TUSHARE[Tushare下载器 ✅]
+        AKSHARE[AKShare下载器 🟧]
+        QMT[QMT下载器 📋]
+    end
+
+    subgraph "存储层"
+        DATA[数据存储]
+        CACHE[缓存机制]
+        REPORT[质量报告]
+    end
+
+    ENV --> CM
+    CM --> TUSHARE
+    CM --> AKSHARE
+    CM --> QMT
+
+    TUSHARE --> DATA
+    AKSHARE --> DATA
+    QMT --> DATA
+
+    DATA --> CACHE
+    DATA --> REPORT
+```
 
 ## 🚀 快速开始
 

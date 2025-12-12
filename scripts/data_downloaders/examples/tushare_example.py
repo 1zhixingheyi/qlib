@@ -57,34 +57,44 @@ def config_example():
     print("=" * 60)
 
     try:
-        from tushare_config import TushareConfigManager, ConfigProfile
+        # 使用统一的配置管理器
+        project_root = Path(__file__).parent.parent.parent.parent
+        config_path = project_root / 'scripts' / 'data_collector'
+        sys.path.insert(0, str(config_path))
+        print(f"添加配置路径: {config_path}")
+        from config_manager import ConfigManager
 
         # 1. 创建配置管理器
-        print("1. 创建配置管理器...")
-        config_manager = TushareConfigManager("example_config.json")
+        print("1. 创建统一配置管理器...")
+        config_manager = ConfigManager(load_data_config=True)
 
-        # 2. 应用预设模板
-        print("2. 应用生产环境配置...")
-        config_manager.apply_profile(ConfigProfile.PRODUCTION)
+        # 2. 获取Tushare配置
+        print("2. 获取Tushare配置...")
+        tushare_config = config_manager.get_tushare_config()
 
-        # 3. 自定义配置
-        print("3. 自定义下载配置...")
-        config_manager.config.download.max_workers = 8
-        config_manager.config.download.minute_data_years = 5
-        config_manager.config.quality.min_quality_score = 0.9
+        # 3. 显示配置内容
+        print("3. Tushare配置内容：")
+        print(f"   API URL: {tushare_config['api_url']}")
+        print(f"   每分钟积分限制: {tushare_config['points_per_minute']}")
+        print(f"   数据目录: {tushare_config['data_dir']}")
+        print(f"   缓存目录: {tushare_config['cache_dir']}")
+        print(f"   日志级别: {tushare_config['log_level']}")
+        print(f"   Token状态: {'已设置' if tushare_config['token'] else '未设置'}")
 
-        # 4. 保存配置
-        print("4. 保存配置文件...")
-        config_manager.save_config()
-
-        # 5. 显示配置摘要
-        print("5. 配置摘要：")
-        config_manager.print_config_summary()
+        # 4. 环境变量配置示例
+        print("4. 环境变量配置示例：")
+        print("   可在.env.data文件中设置：")
+        print("   TUSHARE_TOKEN=your_token_here")
+        print("   TUSHARE_POINTS_PER_MINUTE=500")
+        print("   TUSHARE_DATA_DIR=./tushare_data")
+        print("   TUSHARE_LOG_LEVEL=INFO")
 
         print("✅ 配置示例运行成功！")
+        print("💡 提示：配置统一由ConfigManager管理，通过.env.data文件设置")
 
     except Exception as e:
         print(f"❌ 配置示例失败: {e}")
+        print("请确保scripts/data_collector/config_manager.py可用")
 
 def quality_check_example():
     """数据质量检查示例"""
@@ -213,7 +223,8 @@ def main():
     print("\n📚 更多信息:")
     print("- 完整文档: ./tushare/TUSHARE_README.md")
     print("- 运行系统: python run_tushare.py --help")
-    print("- 配置管理: python -c \"from tushare_config import *; main()\"")
+    print("- 配置管理: 通过.env.data文件和环境变量配置")
+    print("- 统一配置: scripts/data_collector/config_manager.py")
 
 if __name__ == "__main__":
     main()
