@@ -257,6 +257,76 @@ class ConfigManager:
             'count': self.get_int('DEFAULT_COUNT', 100),
         }
 
+    def get_time_config(self) -> Dict[str, Any]:
+        """获取统一时间配置"""
+        return {
+            # 基础时间范围
+            'start_date': self.get('DATA_START_DATE'),
+            'end_date': self.get('DATA_END_DATE'),
+
+            # 频率特定时间范围
+            'tick_years': self.get_int('TICK_DATA_YEARS', 1),
+            'minute1_years': self.get_int('MINUTE1_DATA_YEARS', 3),
+            'minute5_years': self.get_int('MINUTE5_DATA_YEARS', 3),
+            'minute15_years': self.get_int('MINUTE15_DATA_YEARS', 0),
+            'minute30_years': self.get_int('MINUTE30_DATA_YEARS', 0),
+            'hour1_years': self.get_int('HOUR1_DATA_YEARS', 0),
+            'daily_years': self.get_int('DAILY_DATA_YEARS', 0),
+            'weekly_years': self.get_int('WEEKLY_DATA_YEARS', 0),
+            'monthly_years': self.get_int('MONTHLY_DATA_YEARS', 0),
+
+            # 全局策略
+            'default_all_history': self.get_bool('DEFAULT_ALL_HISTORY', True),
+            'fallback_start_year': self.get_int('FALLBACK_START_YEAR', 1990),
+        }
+
+    def get_time_range(self, frequency: str) -> tuple:
+        """
+        根据频率获取时间范围
+
+        Args:
+            frequency: 数据频率 ('tick', '1m', '5m', '15m', '30m', '1h', '1d', '1w', '1M')
+
+        Returns:
+            tuple: (start_date, end_date) 格式为YYYYMMDD
+        """
+        from datetime import datetime, timedelta
+
+        time_config = self.get_time_config()
+
+        # 如果配置了固定时间范围，直接返回
+        if time_config['start_date'] and time_config['end_date']:
+            return time_config['start_date'], time_config['end_date']
+
+        # 如果只配置了开始时间，结束时间使用当前时间
+        if time_config['start_date']:
+            end_date = datetime.now().strftime('%Y%m%d')
+            return time_config['start_date'], end_date
+
+        # 根据频率计算时间范围
+        freq_years_map = {
+            'tick': time_config['tick_years'],
+            '1m': time_config['minute1_years'],
+            '5m': time_config['minute5_years'],
+            '15m': time_config['minute15_years'],
+            '30m': time_config['minute30_years'],
+            '1h': time_config['hour1_years'],
+            '1d': time_config['daily_years'],
+            '1w': time_config['weekly_years'],
+            '1M': time_config['monthly_years'],
+        }
+
+        years = freq_years_map.get(frequency, 0)
+        end_date = datetime.now().strftime('%Y%m%d')
+
+        if years > 0:
+            start_date = (datetime.now() - timedelta(days=years * 365)).strftime('%Y%m%d')
+        else:
+            # 全历史数据
+            start_date = datetime(time_config['fallback_start_year'], 1, 1).strftime('%Y%m%d')
+
+        return start_date, end_date
+
     def get_global_settings(self) -> Dict[str, Any]:
         """获取全局设置"""
         return {
