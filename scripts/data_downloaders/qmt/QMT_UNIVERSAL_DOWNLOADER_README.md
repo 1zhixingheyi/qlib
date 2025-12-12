@@ -23,9 +23,9 @@
 
 ```
 scripts/data_downloaders/
-├── qmt_universal_downloader.py      # 核心下载器
+├── qmt_downloader.py      # 核心下载器
 ├── run_qmt_universal.py              # 快速启动脚本
-└── QMT_UNIVERSAL_DOWNLOADER_README.md  # 本文档
+└── qmt_downloader_README.md  # 本文档
 ```
 
 ## 🚀 快速开始
@@ -63,20 +63,20 @@ python run_qmt_universal.py interactive
 ### 3. 高级用法
 ```bash
 # 直接使用核心下载器
-python qmt_universal_downloader.py run-full
+python qmt_downloader.py run-full
 
 # 自定义参数下载
-python qmt_universal_downloader.py run-full \
+python qmt_downloader.py run-full \
     --frequencies tick 1m 5m \
     --limit 100 \
     --max-workers 8 \
     --output-dir my_data
 
 # 跳过数据验证以加快速度
-python qmt_universal_downloader.py run-full --no-validate
+python qmt_downloader.py run-full --no-validate
 
 # 不显示进度条
-python qmt_universal_downloader.py run-full --no-progress
+python qmt_downloader.py run-full --no-progress
 ```
 
 ## 📊 配置选项
@@ -125,7 +125,7 @@ python run_qmt_universal.py low-freq
 ### 场景4：指定股票数据
 ```bash
 # 下载特定股票的全频率数据
-python qmt_universal_downloader.py run-full \
+python qmt_downloader.py run-full \
     --symbols 000001.SZ 600036.SH 600519.SH
 ```
 
@@ -189,7 +189,7 @@ qmt_universal_data/
 
 使用配置文件：
 ```bash
-python qmt_universal_downloader.py run-full --config qmt_download_config.json
+python qmt_downloader.py run-full --config qmt_download_config.json
 ```
 
 ## 🔧 技术特性
@@ -245,7 +245,7 @@ MemoryError: Unable to allocate array
 ### 调试模式
 启用详细日志：
 ```bash
-python qmt_universal_downloader.py run-full --log-level DEBUG
+python qmt_downloader.py run-full --log-level DEBUG
 ```
 
 ## 📞 技术支持

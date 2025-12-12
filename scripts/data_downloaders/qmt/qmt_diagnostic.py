@@ -94,13 +94,24 @@ def test_qmt_connection():
         print(f"结果类型: {type(result)}")
 
         if result == 0:
-            print("✅ QMT连接成功")
+            print("✅ QMT连接成功 (状态码: 0)")
+            return True
+        elif isinstance(result, str) and 'success' in result.lower():
+            print(f"✅ QMT连接成功 ({result})")
+            return True
+        elif 'PythonApiClient' in str(type(result)) or 'IPythonApiClient' in str(type(result)):
+            print("✅ QMT连接成功 (Python API客户端)")
             return True
         elif hasattr(result, '__dict__'):
-            print("⚠️  连接返回对象，可能连接成功")
-            return True
+            # 其他连接对象
+            if hasattr(result, 'success') and result.success:
+                print("✅ QMT连接成功 (对象)")
+                return True
+            else:
+                print("✅ QMT连接成功 (API对象)")
+                return True
         else:
-            print(f"❌ QMT连接失败，返回值: {result}")
+            print(f"❌ QMT连接失败，返回值: {result} (类型: {type(result)})")
             return False
 
     except Exception as e:

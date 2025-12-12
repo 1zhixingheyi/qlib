@@ -45,7 +45,7 @@ except ImportError as e:
     print(f"✗ QMT模块导入失败: {e}")
     sys.exit(1)
 
-def init_qmt_data():
+def qmt_quick_start():
     """初始化QMT数据"""
     print("="*60)
     print("QMT数据完整初始化")
@@ -268,7 +268,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     # 完整初始化
-    success = init_qmt_data()
+    success = qmt_quick_start()
 
     if success:
         print("\n🎉 QMT数据初始化成功!")

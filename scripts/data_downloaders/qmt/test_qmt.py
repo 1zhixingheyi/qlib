@@ -74,7 +74,7 @@ class MockXtData:
 sys.modules['xtquant.xtdata'] = type('MockModule', (), {'xtdata': MockXtData})()
 
 # 现在可以安全导入我们的模块
-import qmt_universal_downloader
+import qmt_downloader
 
 
 @dataclass
@@ -100,7 +100,7 @@ class QMTDownloaderTester:
         """测试配置创建"""
         print("🧪 测试1: 配置创建")
         try:
-            config = qmt_universal_downloader.DownloadConfig()
+            config = qmt_downloader.DownloadConfig()
             assert config.tick_years == 1
             assert config.minute_years == 3
             assert config.five_minute_years == 3
@@ -119,11 +119,11 @@ class QMTDownloaderTester:
         try:
             # 创建测试用下载器（但不会真的初始化QMT连接）
             class TestDownloader:
-                FREQUENCY_TIME_RANGES = qmt_universal_downloader.QMTUniversalDownloader.FREQUENCY_TIME_RANGES
+                FREQUENCY_TIME_RANGES = qmt_downloader.QMTUniversalDownloader.FREQUENCY_TIME_RANGES
 
                 @staticmethod
                 def calculate_time_range(frequency: str):
-                    return qmt_universal_downloader.QMTUniversalDownloader.calculate_time_range(
+                    return qmt_downloader.QMTUniversalDownloader.calculate_time_range(
                         TestDownloader(), frequency
                     )
 
@@ -204,7 +204,7 @@ class QMTDownloaderTester:
 
             # 模拟任务创建逻辑
             class TestDownloader:
-                FREQUENCY_TIME_RANGES = qmt_universal_downloader.QMTUniversalDownloader.FREQUENCY_TIME_RANGES
+                FREQUENCY_TIME_RANGES = qmt_downloader.QMTUniversalDownloader.FREQUENCY_TIME_RANGES
 
                 @staticmethod
                 def create_download_tasks(symbols, frequencies, batch_size=2):
@@ -219,7 +219,7 @@ class QMTDownloaderTester:
                             batch_symbols = symbols[i:i + batch_size]
                             priority = 1 if years > 0 else 2
 
-                            task = qmt_universal_downloader.DownloadTask(
+                            task = qmt_downloader.DownloadTask(
                                 symbols=batch_symbols,
                                 frequency=frequency,
                                 start_date=start_date,
@@ -309,7 +309,7 @@ class QMTDownloaderTester:
         """测试进度管理"""
         print("\n🧪 测试6: 进度管理器")
         try:
-            progress_mgr = qmt_universal_downloader.ProgressManager("test_progress.pkl")
+            progress_mgr = qmt_downloader.ProgressManager("test_progress.pkl")
 
             # 测试标记完成
             assert not progress_mgr.is_completed("test_task_1")

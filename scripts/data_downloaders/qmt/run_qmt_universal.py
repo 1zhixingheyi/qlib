@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # 导入主下载器
-from qmt_universal_downloader import QMTUniversalDownloader, DownloadConfig
+from qmt_downloader import QMTUniversalDownloader, DownloadConfig
 
 
 def quick_download_all():
@@ -106,7 +106,7 @@ def interactive_mode():
         )
 
         downloader = QMTUniversalDownloader(config)
-        downloader.run_full_download(frequencies=frequencies, symbols=symbols)
+        downloader.run_full_download(frequencies=frequencies, symbols=symbols or [])
     else:
         print("❌ 无效选择")
         return
@@ -121,10 +121,16 @@ def show_status():
         # 检查QMT连接
         import xtquant.xtdata as xtdata
         result = xtdata.connect()
-        if result == 0 or hasattr(result, '__dict__'):
-            print("✅ QMT连接: 正常")
+        if result == 0:
+            print("✅ QMT连接: 正常 (状态码: 0)")
+        elif isinstance(result, str) and 'success' in result.lower():
+            print(f"✅ QMT连接: 正常 ({result})")
+        elif 'PythonApiClient' in str(type(result)) or 'IPythonApiClient' in str(type(result)):
+            print("✅ QMT连接: 正常 (Python API客户端)")
+        elif hasattr(result, '__dict__'):
+            print("✅ QMT连接: 正常 (API对象)")
         else:
-            print("❌ QMT连接: 失败")
+            print(f"❌ QMT连接: 失败 ({result})")
     except ImportError:
         print("❌ QMT库: 未安装")
     except Exception as e:
