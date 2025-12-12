@@ -1,139 +1,243 @@
 # Qlib数据管理完整流程图
 
+## 1. 整体数据流转架构
+
 ```plantuml
 @startuml
 !theme plain
 skinparam defaultFontName "Microsoft YaHei"
-skinparam defaultFontSize 14
+skinparam defaultFontSize 12
 skinparam monochrome false
-skinparam shadowing false
 
-title Qlib数据管理完整流程图
+title Qlib数据管理整体流程
 
-frame "数据源配置层" #LightBlue {
-    [QSettings配置] as QSettings
-    [配置文件config.json] as ConfigFile
-    [环境变量QLIB配置] as EnvVars
+package "统一配置管理" #LightBlue {
+    [ConfigManager] as ConfigMgr
+    [.env.data配置] as EnvData
 }
 
-frame "数据下载层" #LightGreen {
-    [基础收集器] as BaseCollector
-    [Yahoo收集器] as Yahoo
-    [Baostock收集器] as Baostock
-    [QMT收集器] as QMT
+package "数据下载器系统" #LightGreen {
+    [Tushare下载器] as TushareDL
+    [AKShare下载器] as AKShareDL
+    [QMT下载器] as QMTDL
 }
 
-frame "数据处理层" #LightYellow {
-    [基础标准化器] as BaseNormalize
-    [QMT标准化器] as QMTNorm
-    [QMTTick标准化器] as QMTNormTick
-    [QMT分钟级标准化器] as QMTNorm1m
-}
-
-frame "数据保存层" #LightSalmon {
-    [文件系统管理器] as FileSystem
+package "数据处理引擎" #LightYellow {
     [格式统一器] as FormatUnifier
-    [CSV文件存储] as CSVFiles
-    [Qlib二进制格式] as QlibBin
+    [质量检查器] as QualityChecker
+    [标准化引擎] as NormalizeEngine
 }
 
-frame "数据流转核心逻辑" #Lavender {
-    (配置初始化) as ConfigInit
-    (收集器选择) as CollectorSelect
-    (数据下载) as DataDownload
-    (格式统一) as FormatUnification
-    (数据质量检查) as QualityCheck
-    (增量更新) as IncrementalUpdate
-    (二进制转换) as BinaryConversion
+package "存储管理系统" #LightSalmon {
+    [文件系统管理] as FileSystem
+    [CSV存储] as CSVStorage
+    [二进制存储] as BinaryStorage
 }
 
-' 数据流向连接
-QSettings --> ConfigInit : 提供默认配置
-ConfigFile --> ConfigInit : 用户自定义配置
-EnvVars --> ConfigInit : 环境变量覆盖
+ConfigMgr --> EnvData
+ConfigMgr --> TushareDL
+ConfigMgr --> AKShareDL
+ConfigMgr --> QMTDL
 
-ConfigInit --> CollectorSelect : 选择数据源
-CollectorSelect --> Yahoo : Yahoo数据源
-CollectorSelect --> Baostock : Baostock数据源
-CollectorSelect --> QMT : QMT数据源
+TushareDL --> FormatUnifier
+AKShareDL --> FormatUnifier
+QMTDL --> FormatUnifier
 
-Yahoo --> DataDownload : 获取美股数据
-Baostock --> DataDownload : 获取A股数据
-QMT --> DataDownload : 获取A股高频数据
+FormatUnifier --> QualityChecker
+QualityChecker --> NormalizeEngine
+NormalizeEngine --> FileSystem
 
-DataDownload --> FormatUnification : 原始数据
-FormatUnification --> FormatUnifier : 格式标准化
-FormatUnifier --> FileSystem : 保存CSV格式
+FileSystem --> CSVStorage
+CSVStorage --> BinaryStorage
 
-FileSystem --> QualityCheck : 质量检查
-QualityCheck --> BaseNormalize : 数据标准化
-BaseNormalize --> IncrementalUpdate : 增量合并
+note right of ConfigMgr
+  **统一配置管理**
+  - ConfigManager核心
+  - .env.data时间配置
+  - 环境变量支持
+end note
 
-IncrementalUpdate --> CSVFiles : 持久化存储
-CSVFiles --> BinaryConversion : 转换二进制
-BinaryConversion --> QlibBin : 最终格式
-
-' 继承关系
-BaseCollector --> Yahoo : 继承
-BaseCollector --> Baostock : 继承
-BaseCollector --> QMT : 继承
-
-BaseNormalize --> QMTNorm : 继承
-QMTNorm --> QMTNormTick : 继承
-QMTNorm --> QMTNorm1m : 继承
-
-' 详细的数据格式统一流程
 note right of FormatUnifier
-  **格式统一核心逻辑**
-  1. 字段映射标准化
-  2. 数据类型统一
-  3. 必要字段保证
-  4. 跨平台文件命名
-  5. 增量更新支持
+  **数据处理引擎**
+  - 多数据源格式统一
+  - 质量控制和验证
+  - 标准化处理
 end note
 
-' QMT特殊流程
-note bottom of QMT
-  **QMT特殊处理**
-  - 官方API集成
-  - 多频率支持(tick/1m/5m/15m)
-  - 连接管理和重连
-  - 实时数据订阅
+note right of FileSystem
+  **存储管理系统**
+  - CSV中间格式
+  - 二进制高效存储
+  - 增量更新支持
 end note
 
-' 数据质量控制点
-note top of QualityCheck
-  **质量检查要点**
-  - 价格逻辑验证
-  - 异常值检测
-  - 交易时间过滤
-  - 数据完整性校验
-end note
+@enduml
+```
+
+## 2. 详细数据流转时序
+
+```plantuml
+@startuml
+!theme plain
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 12
+
+title 数据流转时序图
+
+actor "用户" as User
+participant "ConfigManager" as Config
+participant "下载器" as Downloader
+participant "数据API" as API
+participant "数据处理" as Process
+participant "存储系统" as Storage
+
+== 配置阶段 ==
+User -> Config: 加载.env.data
+Config -> Config: 解析时间配置
+Config --> User: 返回配置信息
+
+== 下载阶段 ==
+User -> Downloader: 选择数据源
+Downloader -> Config: 获取时间范围
+Config --> Downloader: 返回时间配置
+
+Downloader -> API: 请求数据
+API --> Downloader: 返回原始数据
+
+== 处理阶段 ==
+Downloader -> Process: 数据标准化
+Process -> Process: 质量检查
+Process -> Process: 格式统一
+
+== 存储阶段 ==
+Process -> Storage: 保存CSV
+Storage -> Storage: 转换二进制
+Storage --> User: 存储完成
+
+@enduml
+```
+
+## 3. 核心处理流程图
+
+```plantuml
+@startuml
+!theme plain
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 12
+
+title 核心数据处理流程
+
+start
+:加载统一配置;
+:选择下载器类型;
+
+if (Tushare?) then (是)
+  :调用Tushare API;
+elseif (AKShare?) then (是)
+  :调用AKShare API;
+elseif (QMT?) then (是)
+  :调用QMT API;
+else
+  :错误提示;
+endif
+
+:获取原始数据;
+:数据格式统一;
+:质量检查验证;
+:数据标准化处理;
+
+if (质量通过?) then (是)
+  :保存CSV格式;
+  :转换二进制格式;
+  :更新索引文件;
+  :生成质量报告;
+  stop
+else (否)
+  :记录错误日志;
+  :重试或跳过;
+  stop
+endif
 
 @enduml
 ```
 
 ## 流程图说明
 
-本流程图展示了Qlib数据管理的完整流转过程，从外部数据源到最终存储的各个环节。
+本流程图通过三个不同视角展示了Qlib数据管理的完整流转过程，解决了单个图表过于复杂导致的显示问题。
+
+### 图表结构说明
+
+#### 1. 整体数据流转架构
+- **视角**：静态架构视角，展示系统组件关系
+- **内容**：统一配置管理、三大下载器系统、数据处理引擎、存储管理系统
+- **特点**：简化的组件图，清晰展示各模块依赖关系
+
+#### 2. 详细数据流转时序
+- **视角**：动态时序视角，展示操作流程
+- **内容**：用户交互、配置加载、数据下载、处理存储的完整时序
+- **特点**：分阶段展示，包含配置阶段、下载阶段、处理阶段、存储阶段
+
+#### 3. 核心处理流程
+- **视角**：业务逻辑视角，展示决策流程
+- **内容**：下载器选择、质量检查、错误处理的完整流程
+- **特点**：包含条件判断和错误处理路径
 
 ### 四层数据管理架构
 
-1. **数据源配置层**：负责配置管理和初始化
-2. **数据下载层**：基于抽象基类的多数据源收集
-3. **数据处理层**：数据标准化和质量控制
-4. **数据保存层**：多格式存储和索引管理
+1. **统一配置管理层**：ConfigManager + .env.data统一配置系统
+2. **数据下载器层**：Tushare、AKShare、QMT三大下载器系统
+3. **数据处理层**：数据格式统一、质量控制和标准化处理
+4. **存储管理层**：CSV中间格式 + 二进制高效存储
 
 ### 核心流转逻辑
 
-1. **配置初始化** → **收集器选择** → **数据下载**
-2. **格式统一** → **数据质量检查** → **增量更新**
-3. **二进制转换** → **最终存储格式**
+#### 配置流转
+1. **统一配置初始化**：ConfigManager加载.env.data配置
+2. **时间配置获取**：根据频率获取时间范围
+3. **环境变量支持**：支持配置覆盖和部署环境管理
 
-### 关键特性
+#### 数据流转
+1. **下载器选择**：根据需求选择Tushare/AKShare/QMT
+2. **数据下载执行**：调用对应API获取原始数据
+3. **格式统一处理**：确保不同下载器输出一致格式
 
-- **多数据源支持**：Yahoo、Baostock、QMT等
-- **数据格式统一**：确保不同收集器输出一致
-- **质量控制**：多层次的数据验证和检查
-- **增量更新**：避免重复下载，支持断点续传
-- **多格式存储**：CSV中间格式 + 高效二进制格式
+#### 质量流转
+1. **质量检查验证**：数据验证、异常检测、完整性校验
+2. **标准化处理**：字段映射标准化、数据类型统一
+3. **错误处理**：记录错误日志、支持重试或跳过
+
+#### 存储流转
+1. **增量更新**：避免重复下载，支持断点续传
+2. **格式转换**：CSV中间格式转换为二进制高效格式
+3. **索引更新**：更新索引文件，生成质量报告
+
+### 下载器系统状态
+
+- **Tushare下载器 (✅已验证)**：完整的六大模块系统，7,088条/秒下载速度
+- **AKShare下载器 (🟧修复中)**：轻量级设计，API接口修复中
+- **QMT下载器 (📋待测试)**：集成QMT客户端，支持高频数据下载
+
+### 关键技术特性
+
+#### 统一配置管理
+- **ConfigManager**：提供统一的配置接口和时间管理
+- **频率映射**：支持tick、1m、5m、1d、1w、1M等标准频率
+- **环境变量**：支持配置覆盖和部署环境管理
+
+#### 多数据源支持
+- **Tushare Pro**：专业金融数据API，已验证
+- **Yahoo Finance**：美股等国际市场数据
+- **Baostock**：A股历史数据
+- **AKShare**：开源金融数据接口
+- **QMT/XTQuant**：高频交易数据
+
+#### 数据质量控制
+- **格式统一**：确保不同下载器输出一致格式
+- **质量检查**：价格逻辑验证、异常值检测、交易时间过滤
+- **完整性校验**：数据完整性和一致性检查
+
+#### 高效存储机制
+- **CSV中间格式**：便于调试和数据交换
+- **二进制存储**：高效存储和快速访问
+- **增量更新**：避免重复下载，节省时间和资源
+- **索引管理**：快速检索和数据访问优化

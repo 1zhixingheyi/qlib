@@ -11,29 +11,38 @@ skinparam shadowing false
 title Qlib数据管理组件依赖图
 
 frame "外部数据源" #LightCoral {
+    [Tushare Pro API] as TushareAPI
     [Yahoo Finance API] as YahooAPI
     [Baostock API] as BaostockAPI
     [QMT/XTQuant API] as QMTAPI
+    [AKShare API] as AKShareAPI
 }
 
-frame "配置管理" #LightBlue {
-    [QSettings配置管理器] as QSettingsMgr
-    [MLflow配置管理器] as MLflowConfig
+frame "统一配置管理" #LightBlue {
+    [ConfigManager] as ConfigMgr
+    [.env.data配置文件] as EnvData
+    [.env环境变量] as EnvVars
 }
 
-frame "数据接入" #LightGreen {
-    [API连接管理器] as ConnectionMgr
-    [协议适配器] as ProtocolAdapter
-    [数据源选择器] as DataSourceSelector
-}
+frame "数据下载器系统" #LightGreen {
+    frame "Tushare下载器" as TUSHARE_SYS {
+        [TushareUniversalDownloader] as TushareMain
+        [DataDownloadConfig] as TushareConfig
+        [StorageManager] as TushareStorage
+        [DataQualityManager] as TushareQuality
+    }
 
-frame "数据收集" #LightYellow {
-    [收集器工厂] as CollectorFactory
-    [并发管理器] as ConcurrencyMgr
-    [Yahoo收集器] as YahooCollector
-    [Baostock收集器] as BaostockCollector
-    [QMT收集器] as QMTCollector
-    [错误处理组件] as Errorhandler
+    frame "AKShare下载器" as AKSHARE_SYS {
+        [AKShareUniversalDownloader] as AKShareMain
+        [DataConfig] as AKShareConfig
+        [StorageManager] as AKShareStorage
+    }
+
+    frame "QMT下载器" as QMT_SYS {
+        [QMTUniversalDownloader] as QMTMain
+        [DownloadConfig] as QMTConfig
+        [StorageManager] as QMTStorage
+    }
 }
 
 frame "数据处理" #LightSalmon {
@@ -59,32 +68,32 @@ frame "监控日志" #Lavender {
 }
 
 ' 组件依赖关系
-QSettingsMgr --> ConnectionMgr : 配置连接参数
-MLflowConfig --> LogMgr : 日志配置
+ConfigMgr --> TushareMain : 配置参数
+ConfigMgr --> AKShareMain : 配置参数
+ConfigMgr --> QMTMain : 配置参数
 
-ConnectionMgr --> DataSourceSelector : 连接状态
-ProtocolAdapter --> DataSourceSelector : 协议适配
+EnvData --> ConfigMgr : 统一时间配置
+EnvVars --> ConfigMgr : 环境变量
 
-YahooAPI --> ProtocolAdapter : Yahoo协议
-BaostockAPI --> ProtocolAdapter : Baostock协议
-QMTAPI --> ProtocolAdapter : QMT协议
+TushareAPI --> TushareMain : Tushare协议
+YahooAPI --> TushareMain : Yahoo协议
+BaostockAPI --> TushareMain : Baostock协议
+QMTAPI --> QMTMain : QMT协议
+AKShareAPI --> AKShareMain : AKShare协议
 
-DataSourceSelector --> CollectorFactory : 选择数据源
-CollectorFactory --> YahooCollector : 创建Yahoo收集器
-CollectorFactory --> BaostockCollector : 创建Baostock收集器
-CollectorFactory --> QMTCollector : 创建QMT收集器
+TushareMain --> TushareConfig : 内部配置
+TushareMain --> TushareStorage : 存储管理
+TushareMain --> TushareQuality : 质量控制
 
-ConcurrencyMgr --> YahooCollector : 并发控制
-ConcurrencyMgr --> BaostockCollector : 并发控制
-ConcurrencyMgr --> QMTCollector : 并发控制
+AKShareMain --> AKShareConfig : 内部配置
+AKShareMain --> AKShareStorage : 存储管理
 
-Errorhandler --> YahooCollector : 错误处理
-Errorhandler --> BaostockCollector : 错误处理
-Errorhandler --> QMTCollector : 错误处理
+QMTMain --> QMTConfig : 内部配置
+QMTMain --> QMTStorage : 存储管理
 
-YahooCollector --> FormatUnifier : 格式化数据
-BaostockCollector --> FormatUnifier : 格式化数据
-QMTCollector --> FormatUnifier : 格式化数据
+TushareMain --> FormatUnifier : 格式化数据
+AKShareMain --> FormatUnifier : 格式化数据
+QMTMain --> FormatUnifier : 格式化数据
 
 FormatUnifier --> QualityChecker : 质量检查
 QualityChecker --> NormalizeEngine : 数据标准化
@@ -100,16 +109,14 @@ CacheMgr --> FileSystemMgr : 缓存加速
 CacheMgr --> CSVStorage : 缓存数据
 CacheMgr --> BinaryConverter : 缓存转换
 
-LogMgr --> YahooCollector : 运行日志
-LogMgr --> BaostockCollector : 运行日志
-LogMgr --> QMTCollector : 运行日志
-LogMgr --> Errorhandler : 错误日志
+LogMgr --> TushareMain : 运行日志
+LogMgr --> AKShareMain : 运行日志
+LogMgr --> QMTMain : 运行日志
 
-PerfMonitor --> ConcurrencyMgr : 性能监控
 PerfMonitor --> FormatUnifier : 处理性能
 PerfMonitor --> BinaryConverter : 转换性能
 
-HealthChecker --> ConnectionMgr : 连接健康
+HealthChecker --> ConfigMgr : 配置健康
 HealthChecker --> FileSystemMgr : 存储健康
 HealthChecker --> CacheMgr : 缓存健康
 
