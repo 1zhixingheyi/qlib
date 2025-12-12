@@ -24,6 +24,19 @@ try:
 except ImportError:
     print("警告：未安装python-dotenv")
 
+# 统一下载工具导入
+try:
+    from scripts.data_downloaders import (
+        create_simple_progress_manager,
+        ProgressLevel,
+        TQDM_AVAILABLE
+    )
+    UNIFIED_UTILS_AVAILABLE = True
+except ImportError as e:
+    print(f"警告：无法导入统一下载工具 - {e}")
+    UNIFIED_UTILS_AVAILABLE = False
+    TQDM_AVAILABLE = False
+
 try:
     from xtquant import xtdata
     print("✓ QMT模块导入成功")
@@ -36,6 +49,16 @@ def download_qmt_history_data():
     print("="*60)
     print("QMT历史数据下载脚本")
     print("="*60)
+
+    # 初始化统一下载工具进度管理器
+    progress_manager = None
+    if UNIFIED_UTILS_AVAILABLE:
+        try:
+            progress_manager = create_simple_progress_manager()
+            print("✓ 已启用统一下载工具")
+        except Exception as e:
+            print(f"警告：统一下载工具初始化失败: {e}")
+            progress_manager = None
 
     try:
         # 连接QMT
@@ -80,6 +103,18 @@ def download_qmt_history_data():
         print(f"时间范围: {start_date} - {end_date}")
         print(f"周期: 1d (日线)")
 
+        # 创建统一下载工具进度条
+        download_progress = None
+        if progress_manager and TQDM_AVAILABLE:
+            try:
+                download_progress = progress_manager.create_overall_progress(
+                    total_stocks=len(test_stocks),
+                    description="下载QMT历史数据"
+                )
+                print("✓ 已启用实时进度条")
+            except Exception as e:
+                print(f"警告：进度条创建失败: {e}")
+
         # 下载历史数据
         success_count = 0
         for i, stock in enumerate(test_stocks, 1):
@@ -97,8 +132,36 @@ def download_qmt_history_data():
                 print(f"✓ {stock} 历史数据下载成功")
                 success_count += 1
 
+                # 更新统一下载工具统计
+                if progress_manager:
+                    try:
+                        progress_manager.update_stats(successful=1)
+                    except Exception as stats_e:
+                        print(f"警告：统计更新失败: {stats_e}")
+
             except Exception as e:
                 print(f"❌ {stock} 历史数据下载失败: {e}")
+
+                # 更新统一下载工具失败统计
+                if progress_manager:
+                    try:
+                        progress_manager.update_stats(failed=1)
+                    except Exception as stats_e:
+                        print(f"警告：统计更新失败: {stats_e}")
+
+            # 更新统一下载工具进度条
+            if download_progress:
+                try:
+                    download_progress.update(1)
+                except Exception as e:
+                    print(f"警告：进度更新失败: {e}")
+
+        # 关闭进度条
+        if download_progress:
+            try:
+                download_progress.close()
+            except Exception as e:
+                print(f"警告：进度条关闭失败: {e}")
 
         print(f"\n6. 下载完成统计: {success_count}/{len(test_stocks)} 只股票成功")
 
@@ -122,8 +185,19 @@ def download_qmt_history_data():
                         print(f"✅ 数据获取成功!")
                         print(f"数据形状: {df.shape}")
                         print(f"数据列: {list(df.columns)}")
-                        print(f"\n前3行数据:")
-                        print(df.head(3).to_string())
+
+                        # 使用统一下载工具显示数据预览
+                        if progress_manager:
+                            try:
+                                progress_manager.show_data_preview(test_stock, "1d", df, "QMT历史数据")
+                            except Exception as e:
+                                print(f"警告：数据预览失败，使用默认显示: {e}")
+                                print(f"\n前3行数据:")
+                                print(df.head(3).to_string())
+                        else:
+                            print(f"\n前3行数据:")
+                            print(df.head(3).to_string())
+
                         return True
                     else:
                         print("⚠️ 数据获取成功但为空")

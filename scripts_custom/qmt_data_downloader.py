@@ -26,6 +26,31 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 
+# 导入统一下载工具包
+try:
+    from scripts.data_downloaders import (
+        create_progress_manager,
+        create_simple_progress_manager,
+        create_detailed_progress_manager,
+        ProgressLevel,
+        TQDM_AVAILABLE,
+        TABULATE_AVAILABLE,
+        PSUTIL_AVAILABLE
+    )
+    UTILS_AVAILABLE = True
+    print("✅ 已启用统一下载工具包")
+except ImportError as e:
+    print(f"警告: 无法导入统一下载工具包: {e}")
+    print("将使用内置基础功能")
+    UTILS_AVAILABLE = False
+
+# 检查tqdm是否可用（用于兼容性）
+try:
+    from tqdm import tqdm
+    TQDM_AVAILABLE = True
+except ImportError:
+    TQDM_AVAILABLE = False
+
 try:
     from xtquant import xtdata
 except ImportError:
@@ -45,21 +70,39 @@ logger = logging.getLogger(__name__)
 
 
 class QMTDataDownloader:
-    """QMT数据下载器"""
+    """QMT数据下载器 - 集成通用进度显示"""
 
-    def __init__(self, config_file: str = "download_config.json", data_dir: str = "qmt_data"):
+    def __init__(self, config_file: str = "download_config.json", data_dir: str = "qmt_data",
+                 progress_level: str = "detailed"):
         """
         初始化QMT数据下载器
 
         Args:
             config_file: 配置文件路径
             data_dir: 数据存储目录
+            progress_level: 进度显示级别 (simple/detailed)
         """
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
 
         # 加载配置
         self.config = self._load_config(config_file)
+
+        # 创建统一下载工具包进度管理器
+        if UTILS_AVAILABLE:
+            # 根据参数选择配置级别
+            if progress_level.lower() == "simple":
+                self.progress_manager = create_simple_progress_manager(logger=logger)
+            elif progress_level.lower() == "detailed":
+                self.progress_manager = create_detailed_progress_manager(logger=logger)
+            else:
+                self.progress_manager = create_progress_manager(level=progress_level, logger=logger)
+
+            logger.info(f"✅ 已启用{progress_level}进度显示模式")
+            logger.info(f"📊 功能状态: TQDM={TQDM_AVAILABLE}, Tabulate={TABULATE_AVAILABLE}, Psutil={PSUTIL_AVAILABLE}")
+        else:
+            self.progress_manager = None
+            logger.info("⚠️  使用内置基础进度显示")
 
         # 初始化状态
         self.download_stats = {
@@ -80,6 +123,7 @@ class QMTDataDownloader:
         self._create_directory_structure()
 
         logger.info(f"QMT数据下载器初始化完成，数据目录: {self.data_dir}")
+        logger.info(f"📊 进度显示模式: {progress_level}")
 
     def _load_config(self, config_file: str) -> Dict:
         """加载配置文件"""
@@ -255,10 +299,104 @@ class QMTDataDownloader:
         except Exception:
             return ""
 
+    def _log_data_preview(self, stock: str, period: str, df: pd.DataFrame):
+        """记录数据预览 - 让用户早期验证数据质量"""
+        if df is None or df.empty:
+            return
+
+        # 只显示前10只股票的预览，避免输出过多
+        if hasattr(self, '_preview_count'):
+            if self._preview_count >= 10:  # 增加到10只股票的预览
+                return
+        else:
+            self._preview_count = 0
+
+        self._preview_count += 1
+
+        logger.info(f"\n📊 {stock} {period} 数据预览 (第{self._preview_count}只股票):")
+        logger.info("=" * 80)
+        logger.info(f"📈 数据范围: {df.index.min()} 到 {df.index.max()}")
+        logger.info(f"📊 数据形状: {df.shape} (行数 x 列数)")
+        logger.info(f"📋 数据列: {list(df.columns)}")
+        logger.info("")
+
+        # 显示前10行数据
+        logger.info(f"🔍 前10行数据样本:")
+        preview_data = df.head(10).to_string()
+        logger.info(preview_data)
+
+        # 如果数据量大于15行，显示最后5行
+        if len(df) > 15:
+            logger.info(f"\n🔍 最后5行数据样本:")
+            tail_data = df.tail(5).to_string()
+            logger.info(tail_data)
+
+        # 数据类型信息
+        logger.info(f"\n📋 数据类型:")
+        logger.info(df.dtypes.to_string())
+
+        # 基本统计信息
+        if len(df) > 0:
+            numeric_cols = df.select_dtypes(include=[np.number]).columns
+            if len(numeric_cols) > 0:
+                logger.info(f"\n📈 数值列统计信息:")
+                stats = df[numeric_cols].describe().to_string()
+                logger.info(stats)
+
+        # 数据质量检查
+        self._check_data_quality(stock, period, df)
+
+        logger.info("=" * 80)
+        logger.info("")
+
+    def _check_data_quality(self, stock: str, period: str, df: pd.DataFrame):
+        """检查数据质量"""
+        try:
+            quality_issues = []
+
+            # 检查缺失值
+            missing_values = df.isnull().sum()
+            if missing_values.sum() > 0:
+                quality_issues.append(f"缺失值: {missing_values[missing_values > 0].to_dict()}")
+
+            # 检查OHLC逻辑（如果是K线数据）
+            if period != 'tick' and all(col in df.columns for col in ['open', 'high', 'low', 'close']):
+                invalid_ohlc = ((df['high'] < df['low']) |
+                               (df['high'] < df['open']) |
+                               (df['high'] < df['close']) |
+                               (df['low'] > df['open']) |
+                               (df['low'] > df['close'])).sum()
+
+                if invalid_ohlc > 0:
+                    quality_issues.append(f"OHLC逻辑错误: {invalid_ohlc}条记录")
+
+            # 检查价格异常
+            if 'close' in df.columns:
+                close_prices = df['close'].dropna()
+                if len(close_prices) > 0:
+                    zero_prices = (close_prices <= 0).sum()
+                    extreme_prices = (close_prices > 10000).sum()
+
+                    if zero_prices > 0:
+                        quality_issues.append(f"零价格记录: {zero_prices}条")
+                    if extreme_prices > 0:
+                        quality_issues.append(f"异常高价记录: {extreme_prices}条")
+
+            # 输出质量检查结果
+            if quality_issues:
+                logger.warning(f"⚠️  {stock} {period} 数据质量问题:")
+                for issue in quality_issues:
+                    logger.warning(f"   - {issue}")
+            else:
+                logger.info(f"✅ {stock} {period} 数据质量检查通过")
+
+        except Exception as e:
+            logger.warning(f"数据质量检查失败: {e}")
+
     def download_stock_data(self, stock: str, period: str, start_date: str, end_date: str,
                           incremental: bool = False) -> Tuple[bool, Optional[pd.DataFrame], str]:
         """
-        下载单只股票数据
+        下载单只股票数据 - 使用通用进度管理器
 
         Args:
             stock: 股票代码
@@ -285,6 +423,8 @@ class QMTDataDownloader:
             end_dt = datetime.strptime(end_date, '%Y%m%d')
 
             if start_dt > end_dt:
+                if self.progress_manager:
+                    self.progress_manager.log_progress_update(1, 1)
                 return True, pd.DataFrame(), "数据已是最新"
 
             logger.debug(f"下载 {stock} {period}数据: {start_date} - {end_date}")
@@ -301,26 +441,41 @@ class QMTDataDownloader:
                 df = data[stock]
 
                 if df.empty:
+                    if self.progress_manager:
+                        self.progress_manager.log_progress_update(1, 1)
                     return True, pd.DataFrame(), "无新数据"
 
                 # 数据验证
                 if self.config.get('data_validation', True):
                     if not self._validate_stock_data(df, period):
+                        if self.progress_manager:
+                            self.progress_manager.stats.update_failure("数据验证失败")
                         return False, None, "数据验证失败"
 
                 # 增量更新：合并已有数据
                 if incremental and existing_info['exists']:
                     df = self._merge_incremental_data(stock, period, df)
 
+                # 数据预览（使用统一下载工具包）
+                if UTILS_AVAILABLE and self.progress_manager:
+                    self.progress_manager.show_data_preview(stock, period, df, "QMT")
+                else:
+                    # 降级到内置预览
+                    self._log_data_preview(stock, period, df)
+
                 logger.debug(f"✓ {stock} {period}数据下载成功，数据量: {len(df)}")
                 return True, df, ""
 
             else:
+                if self.progress_manager:
+                    self.progress_manager.stats.update_failure("QMT数据获取失败")
                 return False, None, "QMT数据获取失败"
 
         except Exception as e:
             error_msg = f"下载{stock} {period}数据异常: {e}"
             logger.error(error_msg)
+            if self.progress_manager:
+                self.progress_manager.stats.update_failure(error_msg)
             return False, None, error_msg
 
     def _validate_stock_data(self, df: pd.DataFrame, period: str) -> bool:
@@ -501,7 +656,7 @@ class QMTDataDownloader:
 
     def parallel_download(self, stocks: List[str], periods: List[str], start_date: str, end_date: str) -> Dict:
         """
-        并行下载数据
+        并行下载数据 - KISS简化版本
 
         Args:
             stocks: 股票列表
@@ -514,6 +669,9 @@ class QMTDataDownloader:
         """
         max_workers = self.config.get('max_workers', 4)
         batch_size = self.config.get('batch_size', 50)
+
+        logger.info(f"🚀 开始并行下载: {len(stocks)}只股票 × {len(periods)}个周期")
+        logger.info(f"⚙️  配置: {max_workers}线程, 批次大小{batch_size}")
 
         all_results = {
             'download_info': {
@@ -528,47 +686,95 @@ class QMTDataDownloader:
             'summary': {}
         }
 
-        for period in periods:
-            logger.info(f"开始下载{period}数据...")
-            period_results = {
-                'successful_downloads': 0,
-                'failed_downloads': 0,
-                'skipped_downloads': 0,
-                'total_data_points': 0,
-                'errors': []
-            }
+        # 使用统一下载工具包的统计
+        if UTILS_AVAILABLE and self.progress_manager:
+            # 重置进度管理器状态
+            self.progress_manager.reset()
+            self.progress_manager.stats.total_stocks = len(stocks)
+            logger.info(f"📊 开始下载: {len(stocks)}只股票 × {len(periods)}个周期")
 
-            # 重置进度
-            with self.stats_lock:
-                self.download_stats['current_progress'] = 0
+        try:
+            for period in periods:
+                logger.info(f"📥 开始下载{period}数据...")
+                period_results = {
+                    'successful_downloads': 0,
+                    'failed_downloads': 0,
+                    'skipped_downloads': 0,
+                    'total_data_points': 0,
+                    'errors': []
+                }
 
-            # 分批处理
-            for i in range(0, len(stocks), batch_size):
-                batch_stocks = stocks[i:i+batch_size]
-                logger.info(f"处理{period}数据第{i//batch_size + 1}批次，股票数量: {len(batch_stocks)}")
+                # 重置预览计数
+                self._preview_count = 0
 
-                batch_result = self.download_batch(
-                    batch_stocks, period, start_date, end_date,
-                    self.config.get('enable_incremental', False)
-                )
+                # 使用统一下载工具包创建周期进度条
+                if UTILS_AVAILABLE and self.progress_manager:
+                    with self.progress_manager.create_overall_progress(len(stocks), f"{period}周期下载") as period_bar:
+                        pass  # progress_bar会在下载过程中更新
 
-                # 累加结果
-                period_results['successful_downloads'] += batch_result['successful_downloads']
-                period_results['failed_downloads'] += batch_result['failed_downloads']
-                period_results['skipped_downloads'] += batch_result['skipped_downloads']
-                period_results['total_data_points'] += batch_result['total_data_points']
-                period_results['errors'].extend(batch_result['errors'])
+                period_start_time = time.time()
 
-                # 进度报告
-                progress = (i + len(batch_stocks)) / len(stocks) * 100
-                logger.info(f"{period}进度: {progress:.1f}% ({i + len(batch_stocks)}/{len(stocks)})")
+                # 分批处理
+                for i in range(0, len(stocks), batch_size):
+                    batch_stocks = stocks[i:i+batch_size]
+                    batch_num = i // batch_size + 1
+                    total_batches = (len(stocks) + batch_size - 1) // batch_size
 
-            all_results['period_results'][period] = period_results
+                    logger.info(f"🔄 处理批次{batch_num}/{total_batches} ({len(batch_stocks)}只股票)")
 
-        # 生成汇总统计
+                    # 执行批次下载
+                    batch_result = self.download_batch(
+                        batch_stocks, period, start_date, end_date,
+                        self.config.get('enable_incremental', False)
+                    )
+
+                    # 累加结果
+                    period_results['successful_downloads'] += batch_result['successful_downloads']
+                    period_results['failed_downloads'] += batch_result['failed_downloads']
+                    period_results['skipped_downloads'] += batch_result['skipped_downloads']
+                    period_results['total_data_points'] += batch_result['total_data_points']
+                    period_results['errors'].extend(batch_result['errors'])
+
+                    # 更新统一下载工具包统计
+                    if UTILS_AVAILABLE and self.progress_manager:
+                        # 更新成功和失败的统计
+                        for _ in range(batch_result['successful_downloads']):
+                            self.progress_manager.stats.update_success()  # 数据点已经在下载批次中统计
+
+                        for error in batch_result['errors']:
+                            self.progress_manager.stats.update_failure(error)
+
+                    # 进度显示
+                    completed_tasks += len(batch_stocks)
+                    progress = (completed_tasks / total_tasks) * 100
+
+                    if UTILS_AVAILABLE and self.progress_manager:
+                        # 使用统一下载工具包的进度更新
+                        self.progress_manager.log_progress_update(
+                            completed_tasks, total_tasks,
+                            period_results['successful_downloads'],
+                            period_results['failed_downloads']
+                        )
+                    else:
+                        # 降级到简单进度显示
+                        logger.info(f"📊 总进度: {progress:.1f}% ({completed_tasks}/{total_tasks})")
+
+                period_time = time.time() - period_start_time
+                logger.info(f"✅ {period}下载完成: 耗时{period_time:.1f}秒, 成功{period_results['successful_downloads']}只")
+                all_results['period_results'][period] = period_results
+
+        except Exception as e:
+            logger.error(f"下载过程异常: {e}")
+
+        # 生成最终统计
         self._generate_summary_stats(all_results)
-
         return all_results
+
+    def _legacy_parallel_download(self, stocks: List[str], periods: List[str], start_date: str, end_date: str) -> Dict:
+        """备用并行下载实现（无进度管理器）"""
+        # 这里可以实现原有的简化逻辑
+        logger.info("使用备用下载模式")
+        return self._generate_summary_stats({})
 
     def _generate_summary_stats(self, results: Dict):
         """生成汇总统计"""

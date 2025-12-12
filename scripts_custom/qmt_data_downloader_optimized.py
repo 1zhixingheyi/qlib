@@ -38,6 +38,26 @@ from contextlib import contextmanager
 import pandas as pd
 import numpy as np
 
+# 统一下载工具导入
+try:
+    from scripts.data_downloaders import (
+        create_progress_manager,
+        create_simple_progress_manager,
+        create_detailed_progress_manager,
+        ProgressLevel,
+        TQDM_AVAILABLE,
+        TABULATE_AVAILABLE,
+        PSUTIL_AVAILABLE
+    )
+    UNIFIED_UTILS_AVAILABLE = True
+except ImportError as e:
+    print(f"警告：无法导入统一下载工具 - {e}")
+    print("将使用内置的基础进度显示功能")
+    UNIFIED_UTILS_AVAILABLE = False
+    TQDM_AVAILABLE = False
+    TABULATE_AVAILABLE = False
+    PSUTIL_AVAILABLE = False
+
 # QMT模块导入 - 按照官方规范
 try:
     from xtquant import xtdata
@@ -274,6 +294,19 @@ class QMTDataDownloader:
         self.stats = DownloadStats()
         self.stats_lock = threading.Lock()
 
+        # 初始化统一下载工具进度管理器
+        if UNIFIED_UTILS_AVAILABLE:
+            try:
+                # 根据配置选择进度级别
+                level = 'detailed' if self.env_config.log_level.upper() == 'DEBUG' else 'normal'
+                self.progress_manager = create_progress_manager(level=level)
+                self.logger.info(f"已启用统一下载工具，进度级别: {level}")
+            except Exception as e:
+                self.logger.warning(f"统一下载工具初始化失败，将使用内置进度显示: {e}")
+                self.progress_manager = None
+        else:
+            self.progress_manager = None
+
         # 初始化日志
         self._setup_logging()
 
@@ -423,10 +456,19 @@ class QMTDataDownloader:
         self.logger.error("5. 尝试以管理员身份运行脚本")
 
     def _log_data_preview(self, stock: str, period: str, df: pd.DataFrame):
-        """记录数据预览"""
+        """记录数据预览 - 使用统一下载工具"""
         if df is None or df.empty:
             return
 
+        # 优先使用统一下载工具
+        if self.progress_manager:
+            try:
+                self.progress_manager.show_data_preview(stock, period, df, "QMT")
+                return
+            except Exception as e:
+                self.logger.warning(f"统一下载工具数据预览失败，使用内置方法: {e}")
+
+        # 内置数据预览作为后备方案
         # 只打印前几只股票的数据预览，避免输出过多
         if hasattr(self, '_preview_count'):
             if self._preview_count >= 3:  # 最多显示3只股票的预览
@@ -671,15 +713,41 @@ class QMTDataDownloader:
                 # 打印数据预览（前5行）
                 self._log_data_preview(stock, period, df)
 
+                # 更新统一下载工具统计
+                if self.progress_manager:
+                    try:
+                        self.progress_manager.update_stats(
+                            successful=1,
+                            data_points=len(df),
+                            file_size=df.memory_usage(deep=True).sum()
+                        )
+                    except Exception as e:
+                        self.logger.warning(f"统一下载工具统计更新失败: {e}")
+
                 self.logger.debug(f"✓ {stock} {period}数据下载成功，数据量: {len(df)}")
                 return True, df, ""
 
             else:
+                # 更新统一下载工具失败统计
+                if self.progress_manager:
+                    try:
+                        self.progress_manager.update_stats(failed=1)
+                    except Exception as stats_e:
+                        self.logger.warning(f"统一下载工具统计更新失败: {stats_e}")
+
                 return False, None, "QMT数据获取失败"
 
         except Exception as e:
             error_msg = f"下载{stock} {period}数据异常: {e}"
             self.logger.error(error_msg)
+
+            # 更新统一下载工具失败统计
+            if self.progress_manager:
+                try:
+                    self.progress_manager.update_stats(failed=1)
+                except Exception as stats_e:
+                    self.logger.warning(f"统一下载工具统计更新失败: {stats_e}")
+
             return False, None, error_msg
 
     def _has_existing_data(self, stock: str, period: str) -> bool:
@@ -936,6 +1004,18 @@ class QMTDataDownloader:
             total_batches = (len(stocks) + batch_size - 1) // batch_size
             period_results['total_batches'] = total_batches
 
+            # 初始化统一下载工具进度条
+            period_progress = None
+            if self.progress_manager and TQDM_AVAILABLE:
+                try:
+                    period_progress = self.progress_manager.create_period_progress(
+                        total_stocks=len(stocks),
+                        period=period
+                    )
+                    self.logger.info(f"已启用{period}数据下载的实时进度条")
+                except Exception as e:
+                    self.logger.warning(f"统一下载工具进度条创建失败，使用内置进度显示: {e}")
+
             # 分批处理
             for i in range(0, len(stocks), batch_size):
                 batch_stocks = stocks[i:i+batch_size]
@@ -961,7 +1041,33 @@ class QMTDataDownloader:
                 # 进度报告
                 processed_stocks = min((batch_num) * batch_size, len(stocks))
                 progress = processed_stocks / len(stocks) * 100
+
+                # 更新统一下载工具进度条
+                if period_progress:
+                    try:
+                        # 更新进度条
+                        progress_update = {
+                            'successful': period_results['successful_downloads'],
+                            'failed': period_results['failed_downloads'],
+                            'skipped': period_results['skipped_downloads'],
+                            'speed': f"{batch_result['successful_downloads']/batch_time:.1f}只/秒" if batch_time > 0 else "0只/秒"
+                        }
+                        self.progress_manager.update_period_progress(
+                            period_progress,
+                            len(batch_stocks),
+                            progress_update
+                        )
+                    except Exception as e:
+                        self.logger.warning(f"统一下载工具进度更新失败: {e}")
+
                 self.logger.info(f"{period}进度: {progress:.1f}% ({processed_stocks}/{len(stocks)})")
+
+            # 关闭统一下载工具进度条
+            if period_progress:
+                try:
+                    period_progress.close()
+                except Exception as e:
+                    self.logger.warning(f"统一下载工具进度条关闭失败: {e}")
 
             period_results['download_time'] = time.time() - total_start_time
             all_results['period_results'][period] = period_results
