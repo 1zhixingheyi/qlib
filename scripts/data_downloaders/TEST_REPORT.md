@@ -123,8 +123,6 @@ scripts/data_downloaders/
 ├── 📁 examples/                       # 使用示例
 │   └── tushare_example.py          # Tushare使用示例
 │
-├── 📁 archive/                       # 历史文件归档
-│   └── tushare_data_downloader.py # 旧版Tushare下载器
 │
 ├── 📄 test_tushare_standalone.py   # 独立功能测试脚本
 └── 📄 TEST_REPORT.md              # 本测试报告
