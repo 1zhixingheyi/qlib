@@ -10,13 +10,13 @@ AKShare全能数据下载系统 - 快速启动脚本
 
 快速使用：
 1. 下载少量股票数据（测试）
-   python quick_start.py --test
+   python akshare_quick_start.py --test
 
 2. 下载指定股票
-   python quick_start.py --symbols 000001 000002 600000
+   python akshare_quick_start.py --symbols 000001 000002 600000
 
 3. 下载所有股票数据（耗时较长）
-   python quick_start.py --all
+   python akshare_quick_start.py --all
 
 作者: Claude Code AI Assistant
 版本: v1.0
@@ -143,10 +143,10 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 使用示例:
-  python quick_start.py --test                    # 测试系统
-  python quick_start.py --symbols 000001 000002  # 下载指定股票
-  python quick_start.py --all                     # 下载所有数据
-  python quick_start.py --high-freq               # 下载高频数据
+  python akshare_quick_start.py --test                    # 测试系统
+  python akshare_quick_start.py --symbols 000001 000002  # 下载指定股票
+  python akshare_quick_start.py --all                     # 下载所有数据
+  python akshare_quick_start.py --high-freq               # 下载高频数据
         """
     )
 

@@ -46,6 +46,18 @@ warnings.filterwarnings("ignore")
 # 添加qlib路径
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
+# 导入配置管理器
+try:
+    from ..config_manager import ConfigManager, get_config_manager
+    CONFIG_MANAGER_AVAILABLE = True
+except ImportError:
+    try:
+        from config_manager import ConfigManager, get_config_manager
+        CONFIG_MANAGER_AVAILABLE = True
+    except ImportError:
+        CONFIG_MANAGER_AVAILABLE = False
+        print("⚠️ 配置管理器不可用，使用默认配置")
+
 try:
     import qlib
     from qlib.constant import REG_CN
@@ -58,7 +70,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('akshare_optimized_downloader.log', encoding='utf-8'),
+        logging.FileHandler('akshare_downloader.log', encoding='utf-8'),
         logging.StreamHandler()
     ]
 )
@@ -83,7 +95,7 @@ class AKShareConfig:
 
     # 存储配置
     data_dir: str = "E:/Database/.qlib/akshare_optimized_data"
-    save_format: str = "csv"  # csv, parquet
+    save_format: str = "csv"  # csv, parquet (默认为CSV)
     compress_data: bool = True
     backup_enabled: bool = True
 
@@ -126,101 +138,155 @@ class AKShareDataSource:
     def __init__(self):
         self.interfaces = {}
         self.categories = {}
+        self.interface_mapping = self._get_interface_mapping()
         self._register_interfaces()
+
+    def _get_interface_mapping(self) -> Dict[str, str]:
+        """获取AKShare接口映射"""
+        if CONFIG_MANAGER_AVAILABLE:
+            config_manager = get_config_manager()
+            return config_manager.get_akshare_interface_mapping()
+        else:
+            # 默认映射
+            return {
+                'stock_zh_a_hist_min': 'stock_zh_a_hist_min_em',
+                'stock_zh_a_spot': 'stock_zh_a_spot_em',
+                'fund_etf_hist': 'fund_etf_hist_em',
+                'fund_etf_spot': 'fund_etf_spot_em',
+                'future_zh_spot': 'future_zh_spot_em',
+            }
+
+    def _get_valid_function(self, interface_name: str):
+        """获取有效的AKShare函数"""
+        actual_name = self.interface_mapping.get(interface_name, interface_name)
+
+        # 如果映射为None，说明接口已被废弃
+        if actual_name is None:
+            logger.warning(f"AKShare接口已废弃: {interface_name}")
+            return None, None
+
+        # 首先尝试映射后的名称
+        if hasattr(ak, actual_name):
+            return getattr(ak, actual_name), actual_name
+
+        # 然后尝试原始名称
+        if hasattr(ak, interface_name):
+            return getattr(ak, interface_name), interface_name
+
+        # 都不可用，返回None
+        logger.error(f"AKShare接口不可用: {interface_name} -> {actual_name}")
+        return None, None
 
     def _register_interfaces(self):
         """注册所有AKShare接口"""
 
         # 股票数据接口
-        stock_interfaces = {
-            # A股历史行情
-            "stock_zh_a_hist": AKShareInterface(
+        stock_interfaces = {}
+
+        # A股历史行情
+        hist_func, hist_actual_name = self._get_valid_function("stock_zh_a_hist")
+        if hist_func:
+            stock_interfaces["stock_zh_a_hist"] = AKShareInterface(
                 name="stock_zh_a_hist",
-                ak_func=ak.stock_zh_a_hist,
+                ak_func=hist_func,
                 category="A股日线",
                 frequency="daily",
                 description="A股历史行情数据",
                 required_params=["symbol"],
                 optional_params={"period": "daily", "adjust": "qfq"},
                 data_years=None
-            ),
+            )
 
-            # A股分钟线
-            "stock_zh_a_hist_min": AKShareInterface(
+        # A股分钟线
+        min_func, min_actual_name = self._get_valid_function("stock_zh_a_hist_min")
+        if min_func:
+            stock_interfaces["stock_zh_a_hist_min"] = AKShareInterface(
                 name="stock_zh_a_hist_min",
-                ak_func=ak.stock_zh_a_hist_min,
+                ak_func=min_func,
                 category="A股分钟线",
                 frequency="1m",
                 description="A股分钟级行情数据",
                 required_params=["symbol"],
                 optional_params={"period": "1", "adjust": "qfq"},
                 data_years=3
-            ),
+            )
 
-            # A股实时行情
-            "stock_zh_a_spot": AKShareInterface(
+        # A股实时行情
+        spot_func, spot_actual_name = self._get_valid_function("stock_zh_a_spot")
+        if spot_func:
+            stock_interfaces["stock_zh_a_spot"] = AKShareInterface(
                 name="stock_zh_a_spot",
-                ak_func=ak.stock_zh_a_spot,
+                ak_func=spot_func,
                 category="A股实时",
                 frequency="realtime",
                 description="A股实时行情数据",
                 required_params=[],
                 optional_params={},
                 data_years=0
-            ),
+            )
 
-            # A股后复权日线
-            "stock_zh_a_daily": AKShareInterface(
+        # A股后复权日线
+        daily_func, daily_actual_name = self._get_valid_function("stock_zh_a_daily")
+        if daily_func:
+            stock_interfaces["stock_zh_a_daily"] = AKShareInterface(
                 name="stock_zh_a_daily",
-                ak_func=ak.stock_zh_a_daily,
+                ak_func=daily_func,
                 category="A股日线复权",
                 frequency="daily",
                 description="A股日线数据(后复权)",
                 required_params=["symbol"],
                 optional_params={},
                 data_years=None
-            ),
+            )
 
-            # A股前复权日线
-            "stock_zh_a_daily_qfq": AKShareInterface(
+        # A股前复权日线
+        daily_qfq_func, daily_qfq_actual_name = self._get_valid_function("stock_zh_a_daily_qfq")
+        if daily_qfq_func:
+            stock_interfaces["stock_zh_a_daily_qfq"] = AKShareInterface(
                 name="stock_zh_a_daily_qfq",
-                ak_func=ak.stock_zh_a_daily_qfq,
+                ak_func=daily_qfq_func,
                 category="A股日线前复权",
                 frequency="daily",
                 description="A股日线数据(前复权)",
                 required_params=["symbol"],
                 optional_params={},
                 data_years=None
-            ),
+            )
 
-            # 港股数据
-            "stock_hk_hist": AKShareInterface(
+        # 港股数据
+        hk_hist_func, hk_hist_actual_name = self._get_valid_function("stock_hk_hist")
+        if hk_hist_func:
+            stock_interfaces["stock_hk_hist"] = AKShareInterface(
                 name="stock_hk_hist",
-                ak_func=ak.stock_hk_hist,
+                ak_func=hk_hist_func,
                 category="港股历史",
                 frequency="daily",
                 description="港股历史行情数据",
                 required_params=["symbol"],
                 optional_params={"period": "daily", "adjust": "qfq"},
                 data_years=None
-            ),
+            )
 
-            # 美股数据
-            "stock_us_hist": AKShareInterface(
+        # 美股数据
+        us_hist_func, us_hist_actual_name = self._get_valid_function("stock_us_hist")
+        if us_hist_func:
+            stock_interfaces["stock_us_hist"] = AKShareInterface(
                 name="stock_us_hist",
-                ak_func=ak.stock_us_hist,
+                ak_func=us_hist_func,
                 category="美股历史",
                 frequency="daily",
                 description="美股历史行情数据",
                 required_params=["symbol"],
                 optional_params={"period": "daily", "adjust": "qfq"},
                 data_years=None
-            ),
+            )
 
-            # A股分钟数据（多个频率）
-            "stock_zh_a_hist_min_em": AKShareInterface(
+        # A股分钟数据（多个频率）
+        hist_min_em_func, hist_min_em_actual_name = self._get_valid_function("stock_zh_a_hist_min_em")
+        if hist_min_em_func:
+            stock_interfaces["stock_zh_a_hist_min_em"] = AKShareInterface(
                 name="stock_zh_a_hist_min_em",
-                ak_func=ak.stock_zh_a_hist_min_em,
+                ak_func=hist_min_em_func,
                 category="A股分钟线",
                 frequency="1m",
                 description="东方财富A股分钟数据",
@@ -228,7 +294,6 @@ class AKShareDataSource:
                 optional_params={"period": "1", "adjust": "qfq"},
                 data_years=3
             )
-        }
 
         # 注册股票接口
         for name, interface in stock_interfaces.items():
@@ -236,36 +301,47 @@ class AKShareDataSource:
 
         self.categories["股票数据"] = list(stock_interfaces.keys())
 
-        # 期货数据接口
-        future_interfaces = {
-            "future_zh_spot": AKShareInterface(
+        # 期货数据接口 - 使用动态映射
+        from config_manager import get_config_manager
+        config_manager = get_config_manager()
+
+        # 获取期货相关的动态函数
+        future_spot_func, future_spot_name = self._get_valid_function("future_zh_spot")
+        future_hist_func, future_hist_name = self._get_valid_function("future_zh_hist")
+        cffex_hist_func, cffex_hist_name = self._get_valid_function("global_cffex_hist")
+
+        future_interfaces = {}
+
+        if future_spot_func:
+            future_interfaces["future_zh_spot"] = AKShareInterface(
                 name="future_zh_spot",
-                ak_func=ak.future_zh_spot,
+                ak_func=future_spot_func,
                 category="期货实时",
                 frequency="realtime",
                 description="国内期货实时行情"
-            ),
+            )
 
-            "future_zh_hist": AKShareInterface(
+        if future_hist_func:
+            future_interfaces["future_zh_hist"] = AKShareInterface(
                 name="future_zh_hist",
-                ak_func=ak.future_zh_hist,
+                ak_func=future_hist_func,
                 category="期货历史",
                 frequency="daily",
                 description="国内期货历史数据",
                 required_params=["symbol"],
                 data_years=None
-            ),
+            )
 
-            "global_cffex_hist": AKShareInterface(
+        if cffex_hist_func:
+            future_interfaces["global_cffex_hist"] = AKShareInterface(
                 name="global_cffex_hist",
-                ak_func=ak.global_cffex_hist,
+                ak_func=cffex_hist_func,
                 category="国际期货",
                 frequency="daily",
                 description="国际期货历史数据",
                 required_params=["symbol"],
                 data_years=None
             )
-        }
 
         for name, interface in future_interfaces.items():
             self.interfaces[name] = interface
@@ -530,7 +606,23 @@ class AKShareOptimizedDownloader:
     """AKShare优化下载器"""
 
     def __init__(self, config: AKShareConfig = None):
-        self.config = config or AKShareConfig()
+        # 集成配置管理器
+        if CONFIG_MANAGER_AVAILABLE and config is None:
+            self.config_manager = get_config_manager()
+            # 从配置管理器创建配置
+            config = AKShareConfig(
+                data_dir=str(self.config_manager.get_data_dir() / "akshare"),
+                max_workers=self.config_manager.get_int('AKSHARE_MAX_WORKERS', 8),
+                request_delay=self.config_manager.get_float('AKSHARE_REQUEST_DELAY', 0.5),
+                save_format=self.config_manager.get_save_format(),  # 默认CSV
+                high_freq_years=self.config_manager.get_int('AKSHARE_HIGH_FREQ_YEARS', 3),
+                enable_quality_check=self.config_manager.get_bool('ENABLE_QUALITY_CHECK', True)
+            )
+        else:
+            self.config_manager = None
+            config = config or AKShareConfig()
+
+        self.config = config
         self.data_source = AKShareDataSource()
         self.validator = DataValidator()
 

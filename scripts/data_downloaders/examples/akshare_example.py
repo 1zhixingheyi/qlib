@@ -34,7 +34,7 @@ try:
         AKShareMasterDownloader,
         MasterDownloaderConfig
     )
-    from akshare_optimized_downloader import (
+    from akshare_downloader import (
         AKShareOptimizedDownloader,
         AKShareConfig
     )
@@ -420,7 +420,7 @@ def example_10_custom_interface():
     print("="*60)
 
     # 这里演示如何扩展AKShare接口
-    from akshare_optimized_downloader import AKShareInterface, AKShareDataSource
+    from akshare_downloader import AKShareInterface, AKShareDataSource
 
     class CustomDataSource(AKShareDataSource):
         """自定义数据源"""

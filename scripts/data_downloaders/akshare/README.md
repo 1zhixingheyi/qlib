@@ -22,7 +22,7 @@ AKShare全能数据下载系统是一个基于AKShare金融数据接口的完整
 
 ```
 akshare_data_downloaders/
-├── akshare_optimized_downloader.py    # 主下载器
+├── akshare_downloader.py    # 主下载器
 ├── akshare_data_processor.py          # 数据处理器
 ├── akshare_universal_downloader.py    # 通用下载器
 └── README.md                          # 使用文档
@@ -68,30 +68,30 @@ pip install pyqlib
 
 ```bash
 # 下载所有分类数据
-python akshare_optimized_downloader.py
+python akshare_downloader.py
 
 # 指定数据目录
-python akshare_optimized_downloader.py --data-dir /path/to/data
+python akshare_downloader.py --data-dir /path/to/data
 
 # 限制股票数量（测试用）
-python akshare_optimized_downloader.py --limit-stocks 10
+python akshare_downloader.py --limit-stocks 10
 ```
 
 #### 指定分类下载
 
 ```bash
 # 只下载股票和指数数据
-python akshare_optimized_downloader.py --categories "股票数据" "指数数据"
+python akshare_downloader.py --categories "股票数据" "指数数据"
 
 # 指定股票代码
-python akshare_optimized_downloader.py --symbols "000001" "000002" "600000"
+python akshare_downloader.py --symbols "000001" "000002" "600000"
 ```
 
 #### 高级配置
 
 ```bash
 # 自定义配置
-python akshare_optimized_downloader.py \
+python akshare_downloader.py \
     --max-workers 16 \
     --high-freq-years 5 \
     --save-format parquet \
@@ -118,7 +118,7 @@ python akshare_data_processor.py \
 #### 1. 基础下载示例
 
 ```python
-from akshare_optimized_downloader import AKShareConfig, AKShareOptimizedDownloader
+from akshare_downloader import AKShareConfig, AKShareOptimizedDownloader
 
 # 创建配置
 config = AKShareConfig(
@@ -368,7 +368,7 @@ config = AKShareConfig(
 
 ```bash
 # 查看下载日志
-tail -f akshare_optimized_downloader.log
+tail -f akshare_downloader.log
 
 # 查看处理日志
 tail -f akshare_data_processor.log

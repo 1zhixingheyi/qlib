@@ -56,7 +56,7 @@ warnings.filterwarnings("ignore")
 
 # 导入自定义模块
 try:
-    from akshare_optimized_downloader import AKShareConfig, AKShareOptimizedDownloader
+    from akshare_downloader import AKShareConfig, AKShareOptimizedDownloader
     from akshare_data_processor import AKShareDataProcessor, ProcessingConfig
 
     # 集成download_utils.py的进度显示和数据预览功能
