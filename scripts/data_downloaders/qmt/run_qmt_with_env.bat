@@ -1,0 +1,37 @@
+@echo off
+REM QMT数据下载系统 - 环境设置脚本 (Windows)
+REM 自动设置正确的Python环境
+
+echo 🚀 QMT数据下载系统 - 环境设置
+echo ==================================
+
+REM 设置项目根目录
+set "SCRIPT_DIR=%~dp0"
+set "PROJECT_ROOT=%SCRIPT_DIR%..\..\"
+echo 项目根目录: %PROJECT_ROOT%
+
+REM 设置Python环境路径
+set "PATH=%PROJECT_ROOT%qlib_env\Scripts;%PATH%"
+
+REM 显示Python信息
+echo ✅ Python环境设置完成:
+where python
+python --version
+
+echo.
+echo 🔍 检查关键依赖:
+python -c "import xtquant; print('✅ xtquant: 可用')" 2>nul || echo ❌ xtquant: 不可用
+python -c "import pandas; print('✅ pandas: 可用')" 2>nul || echo ❌ pandas: 不可用
+
+echo.
+echo 🎯 现在可以使用以下命令:
+echo    python scripts\data\downloaders\qmt\run_qmt_universal.py status
+echo    python scripts\data\downloaders\qmt\run_qmt_universal.py test
+echo    python scripts\data\downloaders\qmt\run_qmt_universal.py low-freq
+
+REM 如果提供了参数，直接执行
+if not "%~1"=="" (
+    echo.
+    echo 🚀 执行命令: python %*
+    python %*
+)

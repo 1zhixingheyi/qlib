@@ -3,6 +3,7 @@
 QMT全能数据下载器测试脚本
 
 模拟测试各种功能，验证代码逻辑是否正常。
+包含简单功能验证和详细模拟测试。
 """
 
 import sys
@@ -430,5 +431,107 @@ def main():
         sys.exit(1)
 
 
+def test_basic_functionality():
+    """简单测试基本功能 - 来自simple_test.py"""
+    print("\n🧪 简单功能验证测试")
+
+    try:
+        # 更新导入路径
+        from qmt_downloader import DownloadConfig, DownloadTask, ProgressManager, QMTUniversalDownloader
+
+        # 测试配置创建
+        print("   测试配置类...")
+        config = DownloadConfig()
+        assert config.tick_years == 1
+        assert config.minute_years == 3
+        print("   ✅ 配置类正常")
+
+        # 测试任务创建
+        print("   测试任务类...")
+        task = DownloadTask(
+            symbols=['000001.SZ'],
+            frequency='1d',
+            start_date=datetime(2024, 1, 1),
+            end_date=datetime(2024, 12, 31)
+        )
+        assert task.symbols == ['000001.SZ']
+        assert task.frequency == '1d'
+        print("   ✅ 任务类正常")
+
+        # 测试进度管理器
+        print("   测试进度管理器...")
+        progress_mgr = ProgressManager()
+        assert not progress_mgr.is_completed("test")
+        progress_mgr.mark_completed("test", 100)
+        assert progress_mgr.is_completed("test")
+        print("   ✅ 进度管理器正常")
+
+        # 测试数据结构
+        print("   测试数据结构...")
+        time_ranges = QMTUniversalDownloader.FREQUENCY_TIME_RANGES
+        expected_ranges = {
+            'tick': 1,
+            '1m': 3,
+            '5m': 3,
+            '15m': 0,
+            '30m': 0,
+            '1h': 0,
+            '1d': 0
+        }
+        assert time_ranges == expected_ranges
+        print("   ✅ 时间范围映射正确")
+
+        frequencies = list(time_ranges.keys())
+        assert len(frequencies) == 7
+        assert 'tick' in frequencies
+        assert '1d' in frequencies
+        print("   ✅ 频率列表正确")
+
+        return True
+
+    except Exception as e:
+        print(f"   ❌ 简单功能测试失败: {e}")
+        return False
+
+
+def main_with_simple_test():
+    """包含简单测试的主测试函数"""
+    print("QMT全能数据下载器 - 完整测试")
+    print("=" * 60)
+
+    # 先运行简单功能验证
+    print("\n📋 第一阶段：简单功能验证")
+    simple_test_passed = test_basic_functionality()
+
+    if simple_test_passed:
+        print("\n✅ 简单功能验证通过！进行详细模拟测试...")
+        # 运行详细模拟测试
+        tester = QMTDownloaderTester()
+        detailed_test_passed = tester.run_all_tests()
+
+        if detailed_test_passed:
+            print("\n✅ 所有测试通过！")
+            print("\n💡 系统状态：")
+            print("   - 代码结构：正常")
+            print("   - 数据类：正常")
+            print("   - 逻辑功能：正常")
+            print("   - 准备就绪：可以运行（需要安装QMT库）")
+
+            print("\n📋 使用说明：")
+            print("   1. 安装QMT: pip install xtquant")
+            print("   2. 启动QMT客户端")
+            print("   3. 运行下载器: python run_qmt_universal.py status")
+            print("   4. 开始下载: python run_qmt_universal.py test")
+
+            return 0
+        else:
+            print("\n❌ 详细模拟测试失败")
+            return 1
+    else:
+        print("\n❌ 简单功能验证失败，跳过详细测试")
+        return 1
+
+
 if __name__ == "__main__":
-    main()
+    # 使用包含简单测试的版本
+    sys.exit(main_with_simple_test())
