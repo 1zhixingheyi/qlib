@@ -20,7 +20,7 @@ frame "外部数据源" #LightCoral {
 
 frame "数据下载器系统" #LightBlue {
   frame "Tushare下载器 (✅已验证)" as TUSHARE_DOWNLOADER {
-    [tushare_full_downloader.py\n54KB 主下载器] as TF
+    [tushare_downloader.py\n54KB 主下载器] as TF
     [tushare_config.py\n22KB 配置管理] as TC
     [tushare_storage.py\n32KB 存储管理] as TS
     [tushare_quality_manager.py\n31KB 质量管理] as TQ
@@ -34,7 +34,7 @@ frame "数据下载器系统" #LightBlue {
   }
 
   frame "QMT下载器 (📋待测试)" as QMT_DOWNLOADER {
-    [qmt_universal_downloader.py\n通用下载器] as QU
+    [qmt_downloader.py\n通用下载器] as QU
     [qmt_config.py\n配置模块] as QC
     [qmt_storage.py\n存储模块] as QS
   }
@@ -185,7 +185,7 @@ scripts/data_downloaders/
 ### Tushare下载器系统 (✅已验证)
 ```bash
 scripts/data_downloaders/tushare/
-├── 📄 tushare_full_downloader.py    # 主下载器 (54KB)
+├── 📄 tushare_downloader.py    # 主下载器 (54KB)
 ├── 📄 tushare_config.py             # 配置管理 (22KB)
 ├── 📄 tushare_storage.py            # 存储管理 (32KB)
 ├── 📄 tushare_quality_manager.py    # 质量管理 (31KB)
@@ -205,7 +205,7 @@ scripts/data_downloaders/akshare/
 ├── 📄 akshare_universal_downloader.py    # 通用下载器 (主文件)
 ├── 📄 akshare_unified_downloader.py     # 统一下载器
 ├── 📄 akshare_master_downloader.py       # 主控下载器
-├── 📄 akshare_optimized_downloader.py    # 优化版下载器
+├── 📄 akshare_downloader.py    # 优化版下载器
 ├── 📄 akshare_data_processor.py          # 数据处理器
 ├── 📄 akshare_storage.py                 # 存储管理模块
 ├── 📄 quick_start.py                     # 快速开始脚本
@@ -218,11 +218,11 @@ scripts/data_downloaders/akshare/
 ### QMT下载器系统 (📋待测试)
 ```bash
 scripts/data_downloaders/qmt/
-├── 📄 qmt_universal_downloader.py        # 通用下载器 (主文件)
+├── 📄 qmt_downloader.py        # 通用下载器 (主文件)
 ├── 📄 run_qmt_universal.py               # 运行脚本
 ├── 📄 test_qmt_downloader.py             # QMT下载器测试
 ├── 📄 simple_test.py                     # 简单测试
-├── 📄 init_qmt_data.py                   # QMT数据初始化
+├── 📄 qmt_quick_start.py                   # QMT数据初始化
 ├── 📄 qmt_connection_diagnostic.py       # 连接诊断工具
 └── 📁 qmt_data/                          # QMT数据目录
 ```
@@ -239,7 +239,7 @@ scripts/data_downloaders/examples/
 ### 主要下载器文件
 
 #### Tushare系统
-- **tushare_full_downloader.py**: 54KB核心下载器，包含完整的六大模块系统
+- **tushare_downloader.py**: 54KB核心下载器，包含完整的六大模块系统
 - **tushare_config.py**: 22KB配置管理，支持统一时间配置
 - **tushare_storage.py**: 32KB存储管理，支持多格式存储
 - **tushare_quality_manager.py**: 31KB质量管理，实时数据验证
@@ -250,12 +250,12 @@ scripts/data_downloaders/examples/
 - **akshare_universal_downloader.py**: 主要下载器，API接口修复中
 - **akshare_unified_downloader.py**: 统一接口实现
 - **akshare_master_downloader.py**: 主控制器版本
-- **akshare_optimized_downloader.py**: 性能优化版本
+- **akshare_downloader.py**: 性能优化版本
 - **akshare_data_processor.py**: 专门的数据处理模块
 
 #### QMT系统
-- **qmt_universal_downloader.py**: 通用下载器，集成QMT客户端
-- **init_qmt_data.py**: QMT数据初始化工具（保留）
+- **qmt_downloader.py**: 通用下载器，集成QMT客户端
+- **qmt_quick_start.py**: QMT数据初始化工具（保留）
 - **qmt_connection_diagnostic.py**: QMT连接诊断工具
 
 ### 通用工具

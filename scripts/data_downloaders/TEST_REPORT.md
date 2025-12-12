@@ -115,7 +115,7 @@ scripts/data_downloaders/
 │   ├── 🐍 run_tushare.py           # 便捷启动脚本
 │   ├── ⚙️ tushare_main.py          # 主控制器
 │   ├── ⚙️ tushare_config.py        # 配置管理系统
-│   ├── 📥 tushare_full_downloader.py # 全能数据下载器
+│   ├── 📥 tushare_downloader.py # 全能数据下载器
 │   ├── 🔄 tushare_scheduler.py       # 智能任务调度器
 │   ├── 💾 tushare_storage.py         # 高性能存储管理器
 │   └── ✅ tushare_quality_manager.py # 数据质量管理器
