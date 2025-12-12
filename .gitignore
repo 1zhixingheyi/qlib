@@ -60,3 +60,14 @@ scripts/data_collector/tests/reports/
 scripts/data_collector/tests/coverage/
 scripts/data_collector/tests/.coverage
 scripts/data_collector/tests/coverage.xml
+qlib_bin.tar.gz
+*.log
+tushare_full_data/other/daily/adj_factor_preview_20251212_010626.parquet
+tushare_full_data/other/daily/daily_basic_preview_20251212_010627.parquet
+tushare_full_data/other/daily/daily_preview_20251212_010624.parquet
+tushare_full_data/other/daily/monthly_preview_20251212_010628.parquet
+tushare_full_data/other/daily/stk_limit_preview_20251212_010628.parquet
+tushare_full_data/other/daily/stk_mins_preview_20251212_010625.parquet
+tushare_full_data/other/daily/weekly_preview_20251212_010627.parquet
+tushare_full_data/quality_reports/download_report_20251212_010614.json
+tushare_full_data/quality_reports/download_report_20251212_010629.json
