@@ -1,54 +1,210 @@
+# =============================================================================
+# Qlib Quantitative Investment Platform - Git Ignore Configuration
+# =============================================================================
+# Based on Python.gitignore with Qlib-specific additions
 # https://github.com/github/gitignore/blob/master/Python.gitignore
+
+# =============================================================================
+# Python Build and Distribution Files
+# =============================================================================
 __pycache__/
-
-*.pyc
-*.pyd
+*.py[cod]
+*$py.class
 *.so
-*.ipynb
-.ipynb_checkpoints
-_build
+*.pyd
+.Python
 build/
+develop-eggs/
 dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
+# =============================================================================
+# Python Development and Testing Files
+# =============================================================================
+*.ipynb
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.pycoverage
+htmlcov/
+.tox/
+.nox/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# =============================================================================
+# Data Files (Qlib-specific - These files are typically large and generated)
+# =============================================================================
 *.pkl
 *.hd5
+*.h5
+*.hdf5
 *.csv
+*.parquet
+*.feather
+*.jsonl
+*.arrow
+*.orc
 
+# =============================================================================
+# Environment and Configuration Files
+# =============================================================================
 .env
+.env.data
+.env.test
+.env.*
+!.env.example
+config.json
+settings.json
+secrets.json
+credentials.json
+api_keys.json
+
+# =============================================================================
+# Editor and IDE Files
+# =============================================================================
 .vim
 .nvimrc
-.vscode
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+._*
 
+# =============================================================================
+# Qlib Generated Files
+# =============================================================================
 qlib/VERSION.txt
 qlib/data/_libs/expanding.cpp
 qlib/data/_libs/rolling.cpp
+
+# =============================================================================
+# MLflow and Experiment Tracking
+# =============================================================================
+mlruns/
+.mlflow/
+tracking/
+
+# =============================================================================
+# Training and Model Artifacts
+# =============================================================================
 examples/estimator/estimator_example/
 examples/rl/data/
 examples/rl/checkpoints/
 examples/rl/outputs/
 examples/rl_order_execution/data/
 examples/rl_order_execution/outputs/
+./pretrain/
+models/
+checkpoints/
+logs/
+wandb/
 
-*.egg-info/
+# =============================================================================
+# Temporary and Cache Files
+# =============================================================================
+*.tmp
+*.temp
+*.bak
+*.backup
+.cache/
+cache/
+tmp/
+temp/
+logs/
+*.log
 
-# test related
-test-output.xml
+# =============================================================================
+# System and OS Files
+# =============================================================================
+tags
 .output
 .data
-
-# special software
-mlruns/
-
-tags
-
-.pytest_cache/
-.mypy_cache/
-.vscode/
-
-*.swp
-
-./pretrain
-.idea/
 .aider*
-*qlib_env/
 *.claude/
+
+# =============================================================================
+# Virtual Environment Directories
+# =============================================================================
+*qlib_env/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# =============================================================================
+# Data Downloader Specific Files
+# =============================================================================
+# Test data directories
+test_*/
+test_data/
+downloads_data/
+csv_test/
+
+# Log files
+*_downloader.log
+*_test.log
+*_collector.log
+
+# Quick test results
+quick_test_results/
+test_results/
+verification_results/
+
+# Temporary configuration
+*.json.bak
+*.json.tmp
+api_availability_*.json
+*_test_report_*.json
+*_test_result_*.json
+
+# =============================================================================
+# Documentation and Reports (Auto-generated)
+# =============================================================================
+# Only ignore generated reports, not manually written documentation
+*_INTERFACE_TEST_REPORT.md
+*_test_report_*.md
+*_summary_*.md
+*_verification_*.md
+
+# =============================================================================
+# Archive and Backup Files
+# =============================================================================
+*.zip
+*.tar.gz
+*.rar
+*.7z
+archive/
+backup/
+
+# =============================================================================
+# Test Output Files
+# =============================================================================
+test-output.xml
+.output
