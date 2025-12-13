@@ -1,0 +1,182 @@
+# =============================================================================
+# 数据源优先级配置
+# 基于KISS原则的简化配置管理，配置从.env文件读取
+# =============================================================================
+
+data_sources:
+  # 日线数据优先级 (按优先级排序)
+  daily:
+    - name: "qmt"
+      priority: 1
+      enabled: true
+      cost_points: 0
+      max_requests_per_day: null
+      description: "QMT本地数据源，速度快，质量高"
+      env_config:
+        - QMT_INSTALL_PATH
+        - QMT_DATA_DIR
+        - QMT_CONNECTION_MODE
+    - name: "tushare"
+      priority: 2
+      enabled: ${TUSHARE_TOKEN:+true}  # 如果有token则启用
+      cost_points: 1  # 日线数据基础积分消耗
+      max_requests_per_day: 500  # 每分钟500次限制
+      min_points_required: 2000  # 最低积分要求
+      description: "Tushare专业数据源，2000积分可访问基础接口"
+      supported_interfaces:
+        - daily  # 日线行情
+        - weekly  # 周线行情
+        - monthly  # 月线行情
+        - adj_factor  # 复权因子
+        - stock_basic  # 股票基础信息
+        - income  # 利润表
+        - balancesheet  # 资产负债表
+        - cashflow  # 现金流量表
+        - fina_indicator  # 财务指标
+      env_config:
+        - TUSHARE_TOKEN
+        - TUSHARE_API_URL
+        - TUSHARE_DATA_DIR
+        - TUSHARE_POINTS_PER_MINUTE
+    - name: "baostock"
+      priority: 3
+      enabled: true
+      cost_points: 0
+      max_requests_per_day: null
+      description: "Baostock免费数据源，支持沪深300"
+    - name: "akshare"
+      priority: 4
+      enabled: true
+      cost_points: 0
+      max_requests_per_day: null
+      description: "AKShare开源数据源，数据丰富"
+
+  # 分钟数据优先级
+  minute_1:
+    - name: "qmt"
+      priority: 1
+      enabled: true
+      cost_points: 0
+      description: "QMT分钟数据，实时性强"
+      env_config:
+        - QMT_INSTALL_PATH
+        - QMT_CONNECTION_MODE
+        - REQUEST_DELAY
+    - name: "tushare"
+      priority: 2
+      enabled: ${TUSHARE_ENABLE_MINUTE_DATA:-false}  # 默认关闭，可手动启用
+      cost_points: 2  # 分钟数据积分消耗更高
+      max_requests_per_day: ${TUSHARE_MINUTE_REQUEST_LIMIT:-200}  # 基于积分层级动态调整
+      min_points_required: ${TUSHARE_POINTS_LEVEL:-2000}  # 动态积分要求
+      description: "Tushare分钟数据，建议5000积分启用"
+      note: "5000积分可申请分钟数据权限，2000积分谨慎使用"
+      tier_info:
+        "2000": "基础权限，仅日线和财务数据"
+        "5000": "标准权限，包含分钟数据"
+        "10000": "高级权限，高频访问"
+      env_config:
+        - TUSHARE_TOKEN
+        - TUSHARE_ENABLE_MINUTE_DATA
+        - TUSHARE_POINTS_LEVEL  # 2000/5000/10000
+        - TUSHARE_MINUTE_REQUEST_LIMIT
+    - name: "akshare"
+      priority: 3
+      enabled: true
+      cost_points: 0
+      description: "AKShare分钟数据，有一定延迟"
+
+  # 5分钟数据优先级
+  minute_5:
+    - name: "qmt"
+      priority: 1
+      enabled: true
+      cost_points: 0
+      description: "QMT 5分钟数据"
+      env_config:
+        - QMT_INSTALL_PATH
+        - REQUEST_DELAY
+    - name: "akshare"
+      priority: 2
+      enabled: true
+      cost_points: 0
+      description: "AKShare 5分钟数据"
+
+  # Tick数据优先级
+  tick:
+    - name: "qmt"
+      priority: 1
+      enabled: true
+      cost_points: 0
+      description: "QMT tick数据，仅QMT支持"
+      env_config:
+        - QMT_INSTALL_PATH
+        - QMT_CONNECTION_MODE
+
+  # 打板专题数据优先级 (新增)
+  board_special:
+    - name: "tushare_board"
+      priority: 1
+      enabled: ${TUSHARE_TOKEN:+true}  # 如果有token则启用
+      cost_points: 2  # 打板数据积分消耗较高
+      max_requests_per_day: ${TUSHARE_BOARD_REQUEST_LIMIT:-100}  # 基于积分层级动态调整
+      min_points_required: ${TUSHARE_POINTS_LEVEL:-2000}  # 动态积分要求
+      description: "Tushare打板专题数据，专业级打板策略支持"
+      supported_interfaces:
+        - dragon_tiger_list  # 龙虎榜数据 (2000积分)
+        - limit_list  # 涨跌停和炸板数据 (5000积分)
+        - continuous_limit  # 连板天梯 (5000积分)
+        - hot_concept_sectors  # 最强板块统计 (8000积分)
+        - kpl_themes  # 开盘啦题材数据 (5000积分)
+        - kpl_theme_stocks  # 题材成分股 (5000积分)
+        - ths_limit_list  # 同花顺涨跌停榜单 (5000积分)
+      tier_info:
+        "2000": "基础权限：龙虎榜数据"
+        "5000": "标准权限：龙虎榜 + 涨跌停 + 连板天梯 + 题材数据"
+        "8000": "高级权限：全功能打板数据 + 最强板块统计"
+      data_quality: "专业级"  # 打板数据质量评级
+      env_config:
+        - TUSHARE_TOKEN
+        - TUSHARE_POINTS_LEVEL  # 2000/5000/8000
+        - TUSHARE_BOARD_REQUEST_LIMIT
+      collector_class: "tushare.board_collector.TushareBoardCollector"
+
+# =============================================================================
+# 全局设置 (从环境变量读取)
+# =============================================================================
+global_settings:
+  # 自动切换数据源
+  auto_switch_enabled: true
+  # 失败重试次数
+  max_retries: ${MAX_RETRIES:-2}
+  # 数据质量检查
+  quality_check: true
+  # 并行下载
+  parallel_download: true
+  max_workers: 4
+  # 默认保存目录 (从环境变量读取)
+  default_save_dir: ${QLIB_DATA_DIR:-E:/Database/.qlib/qlib_data/cn_data/raw}
+  # 下载超时时间（秒）
+  download_timeout: ${TIMEOUT:-300}
+  # 请求延迟（秒）
+  request_delay: ${REQUEST_DELAY:-0.2}
+
+# 数据质量标准
+quality_standards:
+  # 最小数据量要求
+  min_data_points:
+    daily: 1
+    minute_1: 60 # 至少1小时数据
+    tick: 1000 # 至少1000个tick
+  # 数据完整性阈值
+  completeness_threshold: 0.95
+  # 异常数据阈值
+  anomaly_threshold: 0.05
+
+# 成本控制
+cost_control:
+  # 每日最大积分消耗
+  daily_points_limit: 200
+  # 成本优先级权重
+  cost_priority_weight: 0.7
+  # 质量优先级权重
+  quality_priority_weight: 0.3

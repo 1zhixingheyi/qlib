@@ -1,0 +1,30 @@
+{
+  "download_summary": {
+    "start_time": "2025-12-13T00:26:31.710726",
+    "successful_apis": 8,
+    "failed_apis": 0,
+    "total_apis": 8,
+    "total_records": 1876,
+    "total_points_used": 12,
+    "total_files": 8
+  },
+  "configuration": {
+    "save_directory": "test_data",
+    "data_format": "csv",
+    "compression_enabled": true,
+    "max_workers": 3,
+    "batch_size": 50
+  },
+  "performance": {
+    "total_duration_minutes": 0.09665348333333333,
+    "apis_per_minute": 82.76990879273363,
+    "records_per_minute": 19409.543611896035,
+    "points_efficiency": 0.006396588486140725
+  },
+  "data_quality": {
+    "successful_apis": 8,
+    "failed_apis": 0,
+    "success_rate": 1.0
+  },
+  "generated_at": "2025-12-13T00:26:37.509935"
+}

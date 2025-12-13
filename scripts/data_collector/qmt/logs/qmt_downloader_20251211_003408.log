@@ -1,0 +1,9 @@
+2025-12-11 00:34:08,570 - QMTComprehensiveDownloader - WARNING - ⚠️  xtquant库未安装，将使用模拟模式
+2025-12-11 00:34:08,571 - QMTComprehensiveDownloader - INFO - 📈 开始下载K线数据:
+2025-12-11 00:34:08,571 - QMTComprehensiveDownloader - INFO -    - 股票: ['000001.SZ', '600036.SH']
+2025-12-11 00:34:08,571 - QMTComprehensiveDownloader - INFO -    - 频率: 1d
+2025-12-11 00:34:08,571 - QMTComprehensiveDownloader - INFO -    - 时间范围: 5 天
+2025-12-11 00:34:08,572 - QMTComprehensiveDownloader - INFO - 🎭 演示模式：生成模拟K线数据
+2025-12-11 00:34:08,579 - QMTComprehensiveDownloader - INFO -    ✅ 000001.SZ: 5 条模拟数据 → qmt_downloads\kline\1d\000001.SZ_1d_demo.csv
+2025-12-11 00:34:08,584 - QMTComprehensiveDownloader - INFO -    ✅ 600036.SH: 5 条模拟数据 → qmt_downloads\kline\1d\600036.SH_1d_demo.csv
+2025-12-11 00:34:08,584 - QMTComprehensiveDownloader - INFO - 📝 程序结束

@@ -179,8 +179,12 @@ def get_calendar_list_by_ratio(
     return calendar
 
 
-def get_hs_stock_symbols() -> list:
+def get_hs_stock_symbols(page_delay: float = 0.5, retry_delay: float = 3.0) -> list:
     """get SH/SZ stock symbols
+
+    Args:
+        page_delay: float, delay between page requests (default: 0.5)
+        retry_delay: float, delay between retry attempts (default: 3.0)
 
     Returns
     -------
@@ -246,7 +250,7 @@ def get_hs_stock_symbols() -> list:
                 page += 1
 
                 # sleep time to avoid overloading the server
-                time.sleep(0.5)
+                time.sleep(page_delay)
 
             except requests.exceptions.HTTPError as e:
                 raise requests.exceptions.HTTPError(
@@ -274,7 +278,7 @@ def get_hs_stock_symbols() -> list:
         # It may take multiple times to get the complete
         while len(symbols) < MINIMUM_SYMBOLS_NUM:
             symbols |= _get_symbol()
-            time.sleep(3)
+            time.sleep(retry_delay)
 
         symbol_cache_path = Path("~/.cache/hs_symbols_cache.pkl").expanduser().resolve()
         symbol_cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -290,7 +294,7 @@ def get_hs_stock_symbols() -> list:
     return _HS_SYMBOLS
 
 
-def get_us_stock_symbols(qlib_data_path: [str, Path] = None) -> list:
+def get_us_stock_symbols(qlib_data_path: [str, Path] = None, page_delay: float = 0.5, retry_delay: float = 3.0) -> list:
     """get US stock symbols
 
     Returns
@@ -659,10 +663,10 @@ def get_instruments(
     Examples
     -------
         # parse instruments
-        $ python collector.py --index_name CSI300 --qlib_dir ~/.qlib/qlib_data/cn_data --method parse_instruments
+        $ python collector.py --index_name CSI300 --qlib_dir E:/Database/.qlib/qlib_data/cn_data --method parse_instruments
 
         # parse new companies
-        $ python collector.py --index_name CSI300 --qlib_dir ~/.qlib/qlib_data/cn_data --method save_new_companies
+        $ python collector.py --index_name CSI300 --qlib_dir E:/Database/.qlib/qlib_data/cn_data --method save_new_companies
 
     """
     _cur_module = importlib.import_module("data_collector.{}.collector".format(market_index))
@@ -842,6 +846,363 @@ def calc_paused_num(df: pd.DataFrame, _date_field_name, _symbol_field_name):
         return df
     del df["_tmp_date"]
     return df
+
+
+# ============================================================================
+# Advanced Utility Functions for Data Collectors
+# ============================================================================
+# These utility functions are extracted from advanced data source implementations
+# (e.g., QMT, AKShare) to provide reusable components for complex collectors.
+# They are designed as optional tools that can be used when inheriting from BaseCollector.
+# ============================================================================
+
+def connection_manager(connect_func, check_func, reconnect_attempts=3, backoff_factor=2.0):
+    """
+    通用连接管理器
+
+    基于QMT连接管理逻辑提取，支持自动重连和健康检查
+
+    Parameters
+    ----------
+    connect_func : callable
+        连接函数，返回连接是否成功
+    check_func : callable
+        连接检查函数，返回连接是否健康
+    reconnect_attempts : int, default 3
+        重连尝试次数
+    backoff_factor : float, default 2.0
+        指数退避因子
+
+    Returns
+    -------
+    bool
+        连接是否成功
+
+    Examples
+    --------
+    >>> def connect_to_qmt():
+    ...     return xtdata.connect() == 0
+    >>> def check_qmt_connection():
+    ...     return xtdata.get_client_type() is not None
+    >>> success = connection_manager(connect_to_qmt, check_qmt_connection)
+    """
+    for attempt in range(reconnect_attempts):
+        try:
+            # 尝试连接
+            result = connect_func()
+            if result:
+                # 验证连接
+                if check_func():
+                    logger.info(f"连接成功建立，尝试次数: {attempt + 1}")
+                    return True
+
+            # 指数退避等待
+            if attempt < reconnect_attempts - 1:
+                wait_time = backoff_factor ** attempt
+                logger.warning(f"连接失败，{wait_time:.1f}秒后重试 (尝试 {attempt + 1}/{reconnect_attempts})")
+                time.sleep(wait_time)
+
+        except Exception as e:
+            logger.warning(f"连接尝试 {attempt + 1}/{reconnect_attempts} 失败: {e}")
+            if attempt == reconnect_attempts - 1:
+                logger.error("所有连接尝试均失败")
+                raise
+            elif attempt < reconnect_attempts - 1:
+                wait_time = backoff_factor ** attempt
+                time.sleep(wait_time)
+
+    return False
+
+
+def retry_with_strategy(func, strategy='exponential', max_attempts=3, base_delay=1.0,
+                       backoff_factor=2.0, exceptions=None, log_errors=True):
+    """
+    增强版重试函数，支持多种重试策略
+
+    基于原有的deco_retry扩展，提供更灵活的重试策略
+
+    Parameters
+    ----------
+    func : callable
+        要重试的函数
+    strategy : str, default 'exponential'
+        重试策略，可选值: ['fixed', 'linear', 'exponential']
+    max_attempts : int, default 3
+        最大重试次数
+    base_delay : float, default 1.0
+        基础延迟时间（秒）
+    backoff_factor : float, default 2.0
+        退避因子，用于exponential和linear策略
+    exceptions : tuple or None, default None
+        需要重试的异常类型，None表示重试所有异常
+    log_errors : bool, default True
+        是否记录错误日志
+
+    Returns
+    -------
+        函数执行结果
+
+    Examples
+    --------
+    >>> def fetch_data():
+    ...     return requests.get("https://api.example.com/data").json()
+    >>> result = retry_with_strategy(fetch_data, strategy='exponential', max_attempts=5)
+    """
+    if exceptions is None:
+        exceptions = (Exception,)
+
+    last_exception = None
+
+    for attempt in range(max_attempts):
+        try:
+            return func()
+
+        except exceptions as e:
+            last_exception = e
+
+            if attempt == max_attempts - 1:
+                error_msg = f"重试失败，已达到最大次数 {max_attempts}: {e}"
+                if log_errors:
+                    logger.error(error_msg)
+                raise
+
+            # 计算延迟时间
+            if strategy == 'fixed':
+                delay = base_delay
+            elif strategy == 'linear':
+                delay = base_delay * (attempt + 1)
+            elif strategy == 'exponential':
+                delay = base_delay * (backoff_factor ** attempt)
+            else:
+                delay = base_delay
+
+            if log_errors:
+                logger.warning(f"重试 {attempt + 1}/{max_attempts}，等待 {delay:.2f}s: {e}")
+
+            time.sleep(delay)
+
+    # 这里不应该到达，但为了安全起见
+    if last_exception:
+        raise last_exception
+
+
+def validate_dataframe(df, required_columns=None, quality_rules=None, symbol=None):
+    """
+    通用数据框验证函数
+
+    基于QMT质量检查逻辑提取，提供数据质量验证
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        要验证的数据框
+    required_columns : list or None, default None
+        必需的列名列表
+    quality_rules : dict or None, default None
+        质量检查规则，支持的键:
+        - 'price_change_max': 最大价格变化比例
+        - 'volume_change_max': 最大成交量变化比例
+        - 'min_price': 最小价格
+        - 'max_price': 最大价格
+        - 'min_volume': 最小成交量
+    symbol : str or None, default None
+        股票代码，用于日志记录
+
+    Returns
+    -------
+    tuple
+        (is_valid, issues) 是否有效和问题列表
+
+    Examples
+    --------
+    >>> df = pd.DataFrame({'date': ['2023-01-01'], 'close': [100.0], 'volume': [1000]})
+    >>> is_valid, issues = validate_dataframe(
+    ...     df,
+    ...     required_columns=['date', 'close', 'volume'],
+    ...     quality_rules={'price_change_max': 0.20}
+    ... )
+    """
+    issues = []
+
+    if df.empty:
+        issues.append("数据框为空")
+        return False, issues
+
+    # 检查必需列
+    if required_columns:
+        missing_cols = [col for col in required_columns if col not in df.columns]
+        if missing_cols:
+            issues.append(f"缺少必需列: {missing_cols}")
+
+    # 应用质量规则
+    if quality_rules and not df.empty:
+        # 价格变化检查
+        if 'price_change_max' in quality_rules and 'close' in df.columns:
+            price_change = df['close'].pct_change().abs()
+            extreme_changes = price_change > quality_rules['price_change_max']
+            if extreme_changes.any():
+                count = extreme_changes.sum()
+                issues.append(f"检测到极端价格变化: {count} 个数据点超过 {quality_rules['price_change_max']*100:.1f}%")
+
+        # 成交量变化检查
+        if 'volume_change_max' in quality_rules and 'volume' in df.columns:
+            volume_change = df['volume'].pct_change().abs()
+            extreme_volume = volume_change > quality_rules['volume_change_max']
+            if extreme_volume.any():
+                count = extreme_volume.sum()
+                issues.append(f"检测到极端成交量变化: {count} 个数据点超过 {quality_rules['volume_change_max']*100:.1f}%")
+
+        # 价格范围检查
+        if 'close' in df.columns:
+            if 'min_price' in quality_rules:
+                low_prices = df['close'] < quality_rules['min_price']
+                if low_prices.any():
+                    count = low_prices.sum()
+                    issues.append(f"检测到异常低价: {count} 个数据点低于 {quality_rules['min_price']}")
+
+            if 'max_price' in quality_rules:
+                high_prices = df['close'] > quality_rules['max_price']
+                if high_prices.any():
+                    count = high_prices.sum()
+                    issues.append(f"检测到异常高价: {count} 个数据点高于 {quality_rules['max_price']}")
+
+        # 成交量范围检查
+        if 'volume' in df.columns and 'min_volume' in quality_rules:
+            low_volume = (df['volume'] < quality_rules['min_volume']) & (df['volume'] > 0)
+            if low_volume.any():
+                count = low_volume.sum()
+                issues.append(f"检测到异常低成交量: {count} 个数据点低于 {quality_rules['min_volume']}")
+
+    # 记录验证结果
+    if symbol and issues:
+        logger.warning(f"数据验证发现 {symbol} 存在问题: {issues}")
+    elif symbol and not issues:
+        logger.debug(f"数据验证通过 {symbol}")
+
+    return len(issues) == 0, issues
+
+
+def fetch_data_in_chunks(fetch_func, symbol, start, end, chunk_size=None, **kwargs):
+    """
+    分段数据获取工具函数
+
+    基于AKShare分段获取逻辑提取，支持大数据量分批处理
+
+    Parameters
+    ----------
+    fetch_func : callable
+        数据获取函数，签名为 fetch_func(symbol, start, end, **kwargs)
+    symbol : str
+        股票代码
+    start : str or pd.Timestamp
+        开始时间
+    end : str or pd.Timestamp
+        结束时间
+    chunk_size : str or pd.Timedelta or None, default None
+        分段大小，如 '30d', '90d', pd.Timedelta(days=30)
+        None表示不分段，直接获取全部数据
+    **kwargs : dict
+        传递给fetch_func的其他参数
+
+    Returns
+    -------
+    pd.DataFrame
+        合并后的数据，去除重复行
+
+    Examples
+    --------
+    >>> def fetch_stock_data(symbol, start, end):
+    ...     return ak.stock_zh_a_hist(symbol=symbol, period="daily",
+    ...                              start_date=start, end_date=end)
+    >>> df = fetch_data_in_chunks(
+    ...     fetch_stock_data,
+    ...     '000001',
+    ...     '2020-01-01',
+    ...     '2023-12-31',
+    ...     chunk_size='90d'
+    ... )
+    """
+    # 转换时间格式
+    start_dt = pd.Timestamp(start)
+    end_dt = pd.Timestamp(end)
+
+    # 如果不需要分段，直接获取全部数据
+    if chunk_size is None:
+        try:
+            return fetch_func(symbol, start_dt, end_dt, **kwargs)
+        except Exception as e:
+            logger.error(f"获取数据失败 {symbol} ({start_dt} 到 {end_dt}): {e}")
+            return pd.DataFrame()
+
+    # 解析分段大小
+    if isinstance(chunk_size, str):
+        chunk_size = pd.Timedelta(chunk_size)
+    elif not isinstance(chunk_size, pd.Timedelta):
+        raise ValueError("chunk_size 必须是字符串格式（如'30d'）或 pd.Timedelta")
+
+    logger.info(f"开始分段获取 {symbol} 数据，分段大小: {chunk_size}")
+
+    all_data = []
+    current_start = start_dt
+    chunk_count = 0
+
+    with tqdm(total=ceil((end_dt - current_start) / chunk_size), desc=f"获取{symbol}数据") as p_bar:
+        while current_start < end_dt:
+            current_end = min(current_start + chunk_size, end_dt)
+            chunk_count += 1
+
+            try:
+                logger.debug(f"获取第 {chunk_count} 段数据: {current_start} 到 {current_end}")
+                chunk_data = fetch_func(symbol, current_start, current_end, **kwargs)
+
+                if chunk_data is not None and not chunk_data.empty:
+                    all_data.append(chunk_data)
+                    logger.debug(f"第 {chunk_count} 段数据获取成功，共 {len(chunk_data)} 行")
+                else:
+                    logger.warning(f"第 {chunk_count} 段数据为空")
+
+            except Exception as e:
+                logger.warning(f"获取第 {chunk_count} 段数据失败 {current_start} 到 {current_end}: {e}")
+                # 继续处理下一段数据
+                continue
+
+            finally:
+                p_bar.update()
+                # 移动到下一段
+                current_start = current_end
+
+            # 添加短暂延迟，避免请求过于频繁
+            time.sleep(0.1)
+
+    # 合并所有数据段
+    if all_data:
+        logger.info(f"成功获取 {symbol} 的 {len(all_data)} 段数据，开始合并")
+        merged_df = pd.concat(all_data, ignore_index=True)
+
+        # 去除重复数据（基于日期和股票代码）
+        if 'date' in merged_df.columns and 'symbol' in merged_df.columns:
+            original_count = len(merged_df)
+            merged_df = merged_df.drop_duplicates(subset=['date', 'symbol'], keep='last')
+            if original_count != len(merged_df):
+                logger.info(f"去除重复数据 {original_count - len(merged_df)} 行")
+
+        # 按时间排序
+        if 'date' in merged_df.columns:
+            merged_df = merged_df.sort_values('date').reset_index(drop=True)
+
+        logger.info(f"数据合并完成，共 {len(merged_df)} 行")
+        return merged_df
+    else:
+        logger.warning(f"未获取到任何 {symbol} 的有效数据")
+        return pd.DataFrame()
+
+
+# 辅助函数
+def ceil(timedelta):
+    """向上取整到整数天数"""
+    if isinstance(timedelta, pd.Timedelta):
+        return int(timedelta.ceil('D').days)
+    return int(timedelta)
 
 
 if __name__ == "__main__":

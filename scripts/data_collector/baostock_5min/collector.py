@@ -289,7 +289,7 @@ class Run(BaseRun):
         Examples
         ---------
             # get hs300 5min data
-            $ python collector.py download_data --source_dir ~/.qlib/stock_data/source/hs300_5min_original --start 2022-01-01 --end 2022-01-30 --interval 5min --region HS300
+            $ python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/hs300_5min_original --start 2022-01-01 --end 2022-01-30 --interval 5min --region HS300
         """
         super(Run, self).download_data(max_collector_count, delay, start, end, check_data_length, limit_nums)
 
@@ -307,13 +307,13 @@ class Run(BaseRun):
         qlib_data_1d_dir cannot be None, normalize 5min needs to use 1d data;
 
             qlib_data_1d can be obtained like this:
-                $ python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/cn_data --interval 1d --region cn --version v3
+                $ python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data --interval 1d --region cn --version v3
             or:
                 download 1d data, reference: https://github.com/microsoft/qlib/tree/main/scripts/data_collector/yahoo#1d-from-yahoo
 
         Examples
         ---------
-            $ python collector.py normalize_data --qlib_data_1d_dir ~/.qlib/qlib_data/cn_data --source_dir ~/.qlib/stock_data/source/hs300_5min_original --normalize_dir ~/.qlib/stock_data/source/hs300_5min_nor --region HS300 --interval 5min
+            $ python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir E:/Database/.qlib/stock_data/source/hs300_5min_original --normalize_dir E:/Database/.qlib/stock_data/source/hs300_5min_nor --region HS300 --interval 5min
         """
         if qlib_data_1d_dir is None or not Path(qlib_data_1d_dir).expanduser().exists():
             raise ValueError(

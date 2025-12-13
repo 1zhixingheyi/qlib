@@ -63,18 +63,18 @@ Here are some discussions about the price adjusting of Qlib.
 .. code-block:: bash
 
     # download 1d
-    python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/cn_data --region cn
+    python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data --region cn
 
     # download 1min
-    python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/qlib_cn_1min --region cn --interval 1min
+    python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/qlib_cn_1min --region cn --interval 1min
 
 In addition to China-Stock data, ``Qlib`` also includes a US-Stock dataset, which can be downloaded with the following command:
 
 .. code-block:: bash
 
-    python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/us_data --region us
+    python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/us_data --region us
 
-After running the above command, users can find china-stock and us-stock data in ``Qlib`` format in the ``~/.qlib/qlib_data/cn_data`` directory and ``~/.qlib/qlib_data/us_data`` directory respectively.
+After running the above command, users can find china-stock and us-stock data in ``Qlib`` format in the ``E:/Database/.qlib/qlib_data/cn_data`` directory and ``E:/Database/.qlib/qlib_data/us_data`` directory respectively.
 
 ``Qlib`` also provides the scripts in ``scripts/data_collector`` to help users crawl the latest data on the Internet and convert it to qlib format.
 
@@ -119,12 +119,12 @@ Here are some example:
 for daily data:
   .. code-block:: bash
 
-    python scripts/get_data.py download_data --file_name csv_data_cn.zip --target_dir ~/.qlib/csv_data/cn_data
+    python scripts/get_data.py download_data --file_name csv_data_cn.zip --target_dir E:/Database/.qlib/csv_data/cn_data
 
 for 1min data:
   .. code-block:: bash
 
-    python scripts/data_collector/yahoo/collector.py download_data --source_dir ~/.qlib/stock_data/source/cn_1min --region CN --start 2021-05-20 --end 2021-05-23 --delay 0.1 --interval 1min --limit_nums 10
+    python scripts/data_collector/yahoo/collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/cn_1min --region CN --start 2021-05-20 --end 2021-05-23 --delay 0.1 --interval 1min --limit_nums 10
 
 Users can also provide their own data in CSV or Parquet format. However, the data **must satisfies** following criterions:
 
@@ -163,11 +163,11 @@ Users can also provide their own data in CSV or Parquet format. However, the dat
         +---------+------------+-------+------+----------+
 
 
-Supposed that users prepare their CSV or Parquet format data in the directory ``~/.qlib/my_data``, they can run the following command to start the conversion.
+Supposed that users prepare their CSV or Parquet format data in the directory ``E:/Database/.qlib/my_data``, they can run the following command to start the conversion.
 
 .. code-block:: bash
 
-    python scripts/dump_bin.py dump_all --data_path  ~/.qlib/my_data --qlib_dir ~/.qlib/qlib_data/ --include_fields open,close,high,low,volume,factor --file_suffix <.csv or .parquet>
+    python scripts/dump_bin.py dump_all --data_path  E:/Database/.qlib/my_data --qlib_dir E:/Database/.qlib/qlib_data/ --include_fields open,close,high,low,volume,factor --file_suffix <.csv or .parquet>
 
 For other supported parameters when dumping the data into `.bin` file, users can refer to the information by running the following commands:
 
@@ -175,7 +175,7 @@ For other supported parameters when dumping the data into `.bin` file, users can
 
     python scripts/dump_bin.py dump_all --help
 
-After conversion, users can find their Qlib format data in the directory `~/.qlib/qlib_data/`.
+After conversion, users can find their Qlib format data in the directory `E:/Database/.qlib/qlib_data/`.
 
 .. note::
 
@@ -217,12 +217,12 @@ Checking the health of the data
     for daily data:
         .. code-block:: bash
 
-            python scripts/check_data_health.py check_data --qlib_dir ~/.qlib/qlib_data/cn_data
+            python scripts/check_data_health.py check_data --qlib_dir E:/Database/.qlib/qlib_data/cn_data
 
     for 1min data:
         .. code-block:: bash
 
-            python scripts/check_data_health.py check_data --qlib_dir ~/.qlib/qlib_data/cn_data_1min --freq 1min
+            python scripts/check_data_health.py check_data --qlib_dir E:/Database/.qlib/qlib_data/cn_data_1min --freq 1min
 
 - Of course, you can also add some parameters to adjust the test results.
 
@@ -241,12 +241,12 @@ Checking the health of the data
     for daily data:
         .. code-block:: bash
 
-            python scripts/check_data_health.py check_data --qlib_dir ~/.qlib/qlib_data/cn_data --missing_data_num 30055 --large_step_threshold_volume 94485 --large_step_threshold_price 20
+            python scripts/check_data_health.py check_data --qlib_dir E:/Database/.qlib/qlib_data/cn_data --missing_data_num 30055 --large_step_threshold_volume 94485 --large_step_threshold_price 20
 
     for 1min data:
         .. code-block:: bash
 
-            python scripts/check_data_health.py check_data --qlib_dir ~/.qlib/qlib_data/cn_data --freq 1min --missing_data_num 35806 --large_step_threshold_volume 3205452000000 --large_step_threshold_price 0.91
+            python scripts/check_data_health.py check_data --qlib_dir E:/Database/.qlib/qlib_data/cn_data --freq 1min --missing_data_num 35806 --large_step_threshold_volume 3205452000000 --large_step_threshold_price 0.91
 
 Stock Pool (Market)
 -------------------
@@ -276,23 +276,23 @@ The `trade unit` defines the unit number of stocks can be used in a trade, and t
 - If users use ``Qlib`` in china-stock mode, china-stock data is required. Users can use ``Qlib`` in china-stock mode according to the following steps:
     - Download china-stock in qlib format, please refer to section `Qlib Format Dataset <#qlib-format-dataset>`_.
     - Initialize ``Qlib`` in china-stock mode
-        Supposed that users download their Qlib format data in the directory ``~/.qlib/qlib_data/cn_data``. Users only need to initialize ``Qlib`` as follows.
+        Supposed that users download their Qlib format data in the directory ``E:/Database/.qlib/qlib_data/cn_data``. Users only need to initialize ``Qlib`` as follows.
 
         .. code-block:: python
 
             from qlib.constant import REG_CN
-            qlib.init(provider_uri='~/.qlib/qlib_data/cn_data', region=REG_CN)
+            qlib.init(provider_uri='E:/Database/.qlib/qlib_data/cn_data', region=REG_CN)
 
 
 - If users use ``Qlib`` in US-stock mode, US-stock data is required. ``Qlib`` also provides a script to download US-stock data. Users can use ``Qlib`` in US-stock mode according to the following steps:
     - Download us-stock in qlib format, please refer to section `Qlib Format Dataset <#qlib-format-dataset>`_.
     - Initialize ``Qlib`` in US-stock mode
-        Supposed that users prepare their Qlib format data in the directory ``~/.qlib/qlib_data/us_data``. Users only need to initialize ``Qlib`` as follows.
+        Supposed that users prepare their Qlib format data in the directory ``E:/Database/.qlib/qlib_data/us_data``. Users only need to initialize ``Qlib`` as follows.
 
         .. code-block:: python
 
             from qlib.config import REG_US
-            qlib.init(provider_uri='~/.qlib/qlib_data/us_data', region=REG_US)
+            qlib.init(provider_uri='E:/Database/.qlib/qlib_data/us_data', region=REG_US)
 
 
 .. note::

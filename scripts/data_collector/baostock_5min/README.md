@@ -4,7 +4,7 @@
 
   - get data: `python scripts/get_data.py qlib_data`
   - parameters:
-    - `target_dir`: save dir, by default *~/.qlib/qlib_data/cn_data_5min*
+    - `target_dir`: save dir, by default *E:/Database/.qlib/qlib_data/cn_data_5min*
     - `version`: dataset version, value from [`v2`], by default `v2`
       - `v2` end date is *2022-12*
     - `interval`: `5min`
@@ -14,7 +14,7 @@
   - examples:
     ```bash
     # hs300 5min
-    python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/hs300_data_5min --region hs300 --interval 5min
+    python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/hs300_data_5min --region hs300 --interval 5min
     ```
     
 ### Collector *Baostock high frequency* data to qlib
@@ -32,7 +32,7 @@
      - examples:
           ```bash
           # cn 5min data
-          python collector.py download_data --source_dir ~/.qlib/stock_data/source/hs300_5min_original --start 2022-01-01 --end 2022-01-30 --interval 5min --region HS300
+          python collector.py download_data --source_dir E:/Database/.qlib/stock_data/source/hs300_5min_original --start 2022-01-01 --end 2022-01-30 --interval 5min --region HS300
           ```
   2. normalize data: `python scripts/data_collector/baostock_5min/collector.py normalize_data`
      
@@ -52,12 +52,12 @@
             if interval==5min, qlib_data_1d_dir cannot be None, normalize 5min needs to use 1d data;
             ```
                 # qlib_data_1d can be obtained like this:
-                python scripts/get_data.py qlib_data --target_dir ~/.qlib/qlib_data/cn_data --interval 1d --region cn --version v3
+                python scripts/get_data.py qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data --interval 1d --region cn --version v3
             ```
       - examples:
         ```bash
         # normalize 5min cn
-        python collector.py normalize_data --qlib_data_1d_dir ~/.qlib/qlib_data/cn_data --source_dir ~/.qlib/stock_data/source/hs300_5min_original --normalize_dir ~/.qlib/stock_data/source/hs300_5min_nor --region HS300 --interval 5min
+        python collector.py normalize_data --qlib_data_1d_dir E:/Database/.qlib/qlib_data/cn_data --source_dir E:/Database/.qlib/stock_data/source/hs300_5min_original --normalize_dir E:/Database/.qlib/stock_data/source/hs300_5min_nor --region HS300 --interval 5min
         ```
   3. dump data: `python scripts/dump_bin.py dump_all`
     
@@ -78,5 +78,5 @@
      - examples:
        ```bash
        # dump 5min cn
-       python dump_bin.py dump_all --data_path ~/.qlib/stock_data/source/hs300_5min_nor --qlib_dir ~/.qlib/qlib_data/hs300_5min_bin --freq 5min --exclude_fields date,symbol
+       python dump_bin.py dump_all --data_path E:/Database/.qlib/stock_data/source/hs300_5min_nor --qlib_dir E:/Database/.qlib/qlib_data/hs300_5min_bin --freq 5min --exclude_fields date,symbol
        ```

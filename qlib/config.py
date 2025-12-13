@@ -49,7 +49,7 @@ class QSettings(BaseSettings):
     """
 
     mlflow: MLflowSettings = MLflowSettings()
-    provider_uri: str = "~/.qlib/qlib_data/cn_data"
+    provider_uri: str = "E:/Database/.qlib/qlib_data/cn_data"
 
     model_config = SettingsConfigDict(
         env_prefix="QLIB_",
@@ -143,9 +143,9 @@ _default_config = {
     # config it in qlib.init()
     # "provider_uri" str or dict:
     #   # str
-    #   "~/.qlib/stock_data/cn_data"
+    #   "E:/Database/.qlib/stock_data/cn_data"
     #   # dict
-    #   {"day": "~/.qlib/stock_data/cn_data", "1min": "~/.qlib/stock_data/cn_data_1min"}
+    #   {"day": "E:/Database/.qlib/stock_data/cn_data", "1min": "E:/Database/.qlib/stock_data/cn_data_1min"}
     # NOTE: provider_uri priority:
     #   1. backend_config: backend_obj["kwargs"]["provider_uri"]
     #   2. backend_config: backend_obj["kwargs"]["provider_uri_map"]
@@ -286,7 +286,7 @@ MODE_CONF = {
 }
 
 HIGH_FREQ_CONFIG = {
-    "provider_uri": "~/.qlib/qlib_data/cn_data_1min",
+    "provider_uri": "E:/Database/.qlib/qlib_data/cn_data_1min",
     "dataset_cache": None,
     "expression_cache": "DiskExpressionCache",
     "region": REG_CN,

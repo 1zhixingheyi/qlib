@@ -1,5 +1,5 @@
 qlib_init:
-  provider_uri: "~/.qlib/qlib_data/cn_data"
+  provider_uri: "E:/Database/.qlib/qlib_data/cn_data"
   region: cn
 
 data_loader_config: &data_loader_config
@@ -43,7 +43,7 @@ task:
       lamb: 1.0
       rho: 0.99
       freeze_model: False
-      model_init_state: 
+      model_init_state:
   dataset:
     class: MTSDatasetH
     module_path: src/dataset.py

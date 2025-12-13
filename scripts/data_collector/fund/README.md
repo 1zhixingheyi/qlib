@@ -18,14 +18,14 @@ pip install -r requirements.txt
 ```bash
 
 # download from eastmoney.com
-python collector.py download_data --source_dir ~/.qlib/fund_data/source/cn_data --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
+python collector.py download_data --source_dir E:/Database/.qlib/fund_data/source/cn_data --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
 
 # normalize
-python collector.py normalize_data --source_dir ~/.qlib/fund_data/source/cn_data --normalize_dir ~/.qlib/fund_data/source/cn_1d_nor --region CN --interval 1d --date_field_name FSRQ
+python collector.py normalize_data --source_dir E:/Database/.qlib/fund_data/source/cn_data --normalize_dir E:/Database/.qlib/fund_data/source/cn_1d_nor --region CN --interval 1d --date_field_name FSRQ
 
 # dump data
 cd qlib/scripts
-python dump_bin.py dump_all --data_path ~/.qlib/fund_data/source/cn_1d_nor --qlib_dir ~/.qlib/qlib_data/cn_fund_data --freq day --date_field_name FSRQ --include_fields DWJZ,LJJZ
+python dump_bin.py dump_all --data_path E:/Database/.qlib/fund_data/source/cn_1d_nor --qlib_dir E:/Database/.qlib/qlib_data/cn_fund_data --freq day --date_field_name FSRQ --include_fields DWJZ,LJJZ
 
 ```
 
@@ -35,7 +35,7 @@ python dump_bin.py dump_all --data_path ~/.qlib/fund_data/source/cn_1d_nor --qli
 import qlib
 from qlib.data import D
 
-qlib.init(provider_uri="~/.qlib/qlib_data/cn_fund_data")
+qlib.init(provider_uri="E:/Database/.qlib/qlib_data/cn_fund_data")
 df = D.features(D.instruments(market="all"), ["$DWJZ", "$LJJZ"], freq="day")
 ```
 

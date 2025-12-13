@@ -21,13 +21,147 @@ class BaseCollector(abc.ABC):
     CACHE_FLAG = "CACHED"
     NORMAL_FLAG = "NORMAL"
 
-    DEFAULT_START_DATETIME_1D = pd.Timestamp("2000-01-01")
-    DEFAULT_START_DATETIME_1MIN = pd.Timestamp(datetime.datetime.now() - pd.Timedelta(days=5 * 6 - 1)).date()
-    DEFAULT_END_DATETIME_1D = pd.Timestamp(datetime.datetime.now() + pd.Timedelta(days=1)).date()
-    DEFAULT_END_DATETIME_1MIN = DEFAULT_END_DATETIME_1D
+    # 默认时间范围 - 支持统一配置和向后兼容
+    @property
+    def DEFAULT_START_DATETIME_1D(self):
+        """日线默认开始时间 - 优先使用统一配置"""
+        enhanced = self.get_enhanced_start_datetime()
+        return enhanced if enhanced else pd.Timestamp("2000-01-01")
+
+    @property
+    def DEFAULT_START_DATETIME_1M(self):
+        """分钟线默认开始时间 - 优先使用统一配置"""
+        enhanced = self.get_enhanced_start_datetime()
+        return enhanced if enhanced else pd.Timestamp(datetime.datetime.now() - pd.Timedelta(days=5 * 6 - 1)).date()
+
+    @property
+    def DEFAULT_END_DATETIME_1D(self):
+        """日线默认结束时间 - 优先使用统一配置"""
+        enhanced = self.get_enhanced_end_datetime()
+        return enhanced if enhanced else pd.Timestamp(datetime.datetime.now() + pd.Timedelta(days=1)).date()
+
+    @property
+    def DEFAULT_END_DATETIME_1M(self):
+        """分钟线默认结束时间 - 优先使用统一配置"""
+        enhanced = self.get_enhanced_end_datetime()
+        return enhanced if enhanced else pd.Timestamp(datetime.datetime.now() + pd.Timedelta(days=1)).date()
+
+    # 为了向后兼容，保留1MIN别名（通过属性实现）
+    @property
+    def DEFAULT_START_DATETIME_1MIN(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_1MIN(self):
+        return self.DEFAULT_END_DATETIME_1M
+
+    # 添加所有频率的别名以支持QMT等多频率收集器（通过属性实现）
+    @property
+    def DEFAULT_START_DATETIME_5M(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_START_DATETIME_15M(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_START_DATETIME_30M(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_START_DATETIME_1H(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_START_DATETIME_TICK(self):
+        return self.DEFAULT_START_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_5M(self):
+        return self.DEFAULT_END_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_15M(self):
+        return self.DEFAULT_END_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_30M(self):
+        return self.DEFAULT_END_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_1H(self):
+        return self.DEFAULT_END_DATETIME_1M
+
+    @property
+    def DEFAULT_END_DATETIME_TICK(self):
+        return self.DEFAULT_END_DATETIME_1M
 
     INTERVAL_1min = "1min"
     INTERVAL_1d = "1d"
+
+    def _load_time_config(self):
+        """加载统一时间配置（可选功能）"""
+        try:
+            from scripts.data_collector.config_manager import ConfigManager
+            config_manager = ConfigManager(load_data_config=True)
+            return config_manager.get_time_config()
+        except Exception:
+            # 如果加载失败，返回None，使用原有逻辑
+            return None
+
+    def get_enhanced_start_datetime(self):
+        """
+        获取增强的开始时间（可选功能）
+
+        如果统一配置可用，优先使用配置时间，否则使用原有逻辑
+        子类可以选择性调用此方法来增强时间配置功能
+        """
+        time_config = self._load_time_config()
+        if not time_config:
+            # 配置不可用，返回None让原有逻辑处理
+            return None
+
+        # 映射频率到配置格式
+        freq_map = {
+            '1min': '1m',
+            '1d': '1d',
+            'tick': 'tick',
+            '5min': '5m',
+            '15min': '15m',
+            '30min': '30m',
+            '1h': '1h',
+            '1w': '1w',
+            '1M': '1M',
+        }
+
+        config_freq = freq_map.get(self.interval, '1d')
+
+        # 如果配置了固定开始时间
+        if time_config.get('start_date'):
+            return pd.Timestamp(time_config['start_date'])
+
+        # 根据频率计算时间范围
+        years = time_config.get(f'{config_freq}_years', 0)
+        if years > 0:
+            return pd.Timestamp(datetime.datetime.now() - pd.Timedelta(days=years * 365))
+        else:
+            # 全历史数据，使用配置的回退年份
+            fallback_year = time_config.get('fallback_start_year', 1990)
+            return pd.Timestamp(f"{fallback_year}-01-01")
+
+    def get_enhanced_end_datetime(self):
+        """
+        获取增强的结束时间（可选功能）
+
+        如果统一配置可用，优先使用配置时间，否则使用原有逻辑
+        子类可以选择性调用此方法来增强时间配置功能
+        """
+        time_config = self._load_time_config()
+        if time_config and time_config.get('end_date'):
+            return pd.Timestamp(time_config['end_date'])
+        else:
+            # 配置不可用或未设置结束时间，返回None让原有逻辑处理
+            return None
 
     def __init__(
         self,
@@ -214,6 +348,68 @@ class BaseCollector(abc.ABC):
         if self.mini_symbol_map:
             logger.warning(f"less than {self.check_data_length} instrument list: {list(self.mini_symbol_map.keys())}")
         logger.info(f"total {len(self.instrument_list)}, error: {len(set(instrument_list))}")
+        """加载统一时间配置（可选功能）"""
+        try:
+            from scripts.data_collector.config_manager import ConfigManager
+            config_manager = ConfigManager(load_data_config=True)
+            return config_manager.get_time_config()
+        except Exception:
+            # 如果加载失败，返回None，使用原有逻辑
+            return None
+
+    def get_enhanced_start_datetime(self):
+        """
+        获取增强的开始时间（可选功能）
+
+        如果统一配置可用，优先使用配置时间，否则使用原有逻辑
+        子类可以选择性调用此方法来增强时间配置功能
+        """
+        time_config = self._load_time_config()
+        if not time_config:
+            # 配置不可用，返回None让原有逻辑处理
+            return None
+
+        # 映射频率到配置格式
+        freq_map = {
+            '1min': '1m',
+            '1d': '1d',
+            'tick': 'tick',
+            '5min': '5m',
+            '15min': '15m',
+            '30min': '30m',
+            '1h': '1h',
+            '1w': '1w',
+            '1M': '1M',
+        }
+
+        config_freq = freq_map.get(self.interval, '1d')
+
+        # 如果配置了固定开始时间
+        if time_config.get('start_date'):
+            return pd.Timestamp(time_config['start_date'])
+
+        # 根据频率计算时间范围
+        years = time_config.get(f'{config_freq}_years', 0)
+        if years > 0:
+            return pd.Timestamp(datetime.datetime.now() - pd.Timedelta(days=years * 365))
+        else:
+            # 全历史数据，使用配置的回退年份
+            fallback_year = time_config.get('fallback_start_year', 1990)
+            return pd.Timestamp(f"{fallback_year}-01-01")
+
+    def get_enhanced_end_datetime(self):
+        """
+        获取增强的结束时间（可选功能）
+
+        如果统一配置可用，优先使用配置时间，否则使用原有逻辑
+        子类可以选择性调用此方法来增强时间配置功能
+        """
+        time_config = self._load_time_config()
+        if time_config and time_config.get('end_date'):
+            return pd.Timestamp(time_config['end_date'])
+        else:
+            # 配置不可用或未设置结束时间，返回None让原有逻辑处理
+            return None
 
 
 class BaseNormalize(abc.ABC):
@@ -393,9 +589,9 @@ class BaseRun(abc.ABC):
         Examples
         ---------
             # get daily data
-            $ python collector.py download_data --source_dir ~/.qlib/instrument_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
+            $ python collector.py download_data --source_dir E:/Database/.qlib/instrument_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1d
             # get 1m data
-            $ python collector.py download_data --source_dir ~/.qlib/instrument_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1m
+            $ python collector.py download_data --source_dir E:/Database/.qlib/instrument_data/source --region CN --start 2020-11-01 --end 2020-11-10 --delay 0.1 --interval 1m
         """
 
         _class = getattr(self._cur_module, self.collector_class_name)  # type: Type[BaseCollector]
@@ -424,7 +620,7 @@ class BaseRun(abc.ABC):
 
         Examples
         ---------
-            $ python collector.py normalize_data --source_dir ~/.qlib/instrument_data/source --normalize_dir ~/.qlib/instrument_data/normalize --region CN --interval 1d
+            $ python collector.py normalize_data --source_dir E:/Database/.qlib/instrument_data/source --normalize_dir E:/Database/.qlib/instrument_data/normalize --region CN --interval 1d
         """
         _class = getattr(self._cur_module, self.normalize_class_name)
         yc = Normalize(

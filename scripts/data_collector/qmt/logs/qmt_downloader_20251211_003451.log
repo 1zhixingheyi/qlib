@@ -1,0 +1,8 @@
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - WARNING - ⚠️  xtquant库未安装，将使用模拟模式
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - INFO - 💰 开始下载财务数据:
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - INFO -    - 股票: ['000001.SZ']
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - INFO -    - 报表类型: annual
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - INFO -    - 年份范围: 2020-2024
+2025-12-11 00:34:51,152 - QMTComprehensiveDownloader - INFO - 🎭 演示模式：生成模拟财务数据
+2025-12-11 00:34:51,162 - QMTComprehensiveDownloader - INFO -    ✅ 000001.SZ: 20 条模拟财务数据 → qmt_downloads\financial\000001.SZ_financial_demo.csv
+2025-12-11 00:34:51,162 - QMTComprehensiveDownloader - INFO - 📝 程序结束

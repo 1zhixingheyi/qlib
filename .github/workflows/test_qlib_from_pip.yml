@@ -2,9 +2,9 @@ name: Test qlib from pip
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
@@ -20,37 +20,37 @@ jobs:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
 
     steps:
-    - name: Test qlib from pip
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      - name: Test qlib from pip
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
-      with:
-        python-version: ${{ matrix.python-version }}
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
 
-    - name: Update pip to the latest version
-      run: |
-        python -m pip install --upgrade pip
-      
-    - name: Qlib installation test
-      run: |
-        python -m pip install pyqlib
+      - name: Update pip to the latest version
+        run: |
+          python -m pip install --upgrade pip
 
-    - name: Install Lightgbm for MacOS
-      if: ${{ matrix.os == 'macos-14' || matrix.os == 'macos-15' }}
-      run: |
-        brew update
-        brew install libomp || brew reinstall libomp
-        python -m pip install --no-binary=:all: lightgbm
+      - name: Qlib installation test
+        run: |
+          python -m pip install pyqlib
 
-    - name: Downloads dependencies data
-      run: |
-        cd ..
-        python -m qlib.cli.data qlib_data --target_dir ~/.qlib/qlib_data/cn_data --region cn
-        cd qlib
+      - name: Install Lightgbm for MacOS
+        if: ${{ matrix.os == 'macos-14' || matrix.os == 'macos-15' }}
+        run: |
+          brew update
+          brew install libomp || brew reinstall libomp
+          python -m pip install --no-binary=:all: lightgbm
 
-    - name: Test workflow by config
-      run: |
-        qrun examples/benchmarks/LightGBM/workflow_config_lightgbm_Alpha158.yaml
+      - name: Downloads dependencies data
+        run: |
+          cd ..
+          python -m qlib.cli.data qlib_data --target_dir E:/Database/.qlib/qlib_data/cn_data --region cn
+          cd qlib
+
+      - name: Test workflow by config
+        run: |
+          qrun examples/benchmarks/LightGBM/workflow_config_lightgbm_Alpha158.yaml
