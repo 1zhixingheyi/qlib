@@ -184,6 +184,13 @@ api_availability_*.json
 *_test_report_*.json
 *_test_result_*.json
 
+# Full data directories and quality reports
+*_full_data/
+tushare_full_data/
+quality_reports/
+download_report_*.json
+*_download_report_*.json
+
 # =============================================================================
 # Documentation and Reports (Auto-generated)
 # =============================================================================
@@ -192,6 +199,31 @@ api_availability_*.json
 *_test_report_*.md
 *_summary_*.md
 *_verification_*.md
+*_EXECUTION_REPORT.md
+*_FINAL_REPORT.md
+*_COMPREHENSIVE_REPORT.md
+
+# Test coverage reports (HTML)
+htmlcov/
+*/htmlcov/
+*.htmlcov/
+*/reports/html/
+*/reports/integration/
+*/reports/performance/
+*/reports/unit/
+
+# Test data directories and reports
+scripts/data_collector/tests/
+test_reports/
+test_results/
+verification_results/
+interface_test_results/
+
+# pytest coverage and cache
+.pytest_cache/
+**/.pytest_cache/
+coverage.xml
+.coverage
 
 # =============================================================================
 # Archive and Backup Files
