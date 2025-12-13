@@ -202,7 +202,7 @@ class TushareAPIDefinition:
         "daily": {
             "name": "日线行情",
             "method": "daily",
-            "points": 1,
+            "points": "120积分门槛",
             "frequency": "daily",
             "years_history": "all",
             "priority": 1,
@@ -211,29 +211,21 @@ class TushareAPIDefinition:
         "daily_basic": {
             "name": "每日基本面",
             "method": "daily_basic",
-            "points": 1,
+            "points": "120积分门槛",
             "frequency": "daily",
             "years_history": "all",
             "priority": 2,
             "description": "每日基本面指标"
         },
-        "weekly": {
-            "name": "周线行情",
-            "method": "weekly",
-            "points": 1,
-            "frequency": "weekly",
+        # 注意：weekly和monthlyAPI已不可用，使用stk_weekly_monthly替代
+        "stk_weekly_monthly": {
+            "name": "周线月线行情(每日更新)",
+            "method": "stk_weekly_monthly",
+            "points": "2000积分门槛",
+            "frequency": "weekly/monthly",
             "years_history": "all",
             "priority": 2,
-            "description": "A股周线行情数据"
-        },
-        "monthly": {
-            "name": "月线行情",
-            "method": "monthly",
-            "points": 1,
-            "frequency": "monthly",
-            "years_history": "all",
-            "priority": 2,
-            "description": "A股月线行情数据"
+            "description": "股票周线/月线行情(每日更新)，支持freq参数选择周线或月线"
         },
         "bar": {
             "name": "分钟线行情",
@@ -258,7 +250,7 @@ class TushareAPIDefinition:
         "stock_basic": {
             "name": "股票基础信息",
             "method": "stock_basic",
-            "points": 5,
+            "points": "120积分门槛",
             "frequency": "once",
             "years_history": "all",
             "priority": 10,
@@ -267,7 +259,7 @@ class TushareAPIDefinition:
         "trade_cal": {
             "name": "交易日历",
             "method": "trade_cal",
-            "points": 1,
+            "points": "120积分门槛",
             "frequency": "once",
             "years_history": "all",
             "priority": 9,
@@ -276,7 +268,7 @@ class TushareAPIDefinition:
         "namechange": {
             "name": "股票更名",
             "method": "namechange",
-            "points": 1,
+            "points": "120积分门槛",
             "frequency": "once",
             "years_history": "all",
             "priority": 8,
@@ -296,7 +288,7 @@ class TushareAPIDefinition:
         "income": {
             "name": "利润表",
             "method": "income",
-            "points": 15,
+            "points": "2000积分门槛",
             "frequency": "quarterly",
             "years_history": "all",
             "priority": 4,
@@ -305,7 +297,7 @@ class TushareAPIDefinition:
         "balancesheet": {
             "name": "资产负债表",
             "method": "balancesheet",
-            "points": 15,
+            "points": "2000积分门槛",
             "frequency": "quarterly",
             "years_history": "all",
             "priority": 4,
@@ -314,7 +306,7 @@ class TushareAPIDefinition:
         "cashflow": {
             "name": "现金流量表",
             "method": "cashflow",
-            "points": 15,
+            "points": "2000积分门槛",
             "frequency": "quarterly",
             "years_history": "all",
             "priority": 4,
@@ -323,7 +315,7 @@ class TushareAPIDefinition:
         "fina_indicator": {
             "name": "财务指标",
             "method": "fina_indicator",
-            "points": 10,
+            "points": "2000积分门槛",
             "frequency": "quarterly",
             "years_history": "all",
             "priority": 4,
