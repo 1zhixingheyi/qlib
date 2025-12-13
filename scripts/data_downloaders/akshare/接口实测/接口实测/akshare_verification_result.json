@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-12-13T01:37:38.859292",
+  "akshare_available": true,
+  "version": "1.17.35",
+  "core_functions_count": 7,
+  "total_core_functions": 7,
+  "function_availability_rate": 100.0,
+  "available_functions": [
+    "stock_zh_a_hist",
+    "stock_zh_a_spot_em",
+    "stock_zh_index_daily",
+    "macro_china_cpi",
+    "futures_zh_daily_sina",
+    "fund_etf_spot_em",
+    "tool_trade_date_hist_sina"
+  ],
+  "successful_function_checks": 2
+}

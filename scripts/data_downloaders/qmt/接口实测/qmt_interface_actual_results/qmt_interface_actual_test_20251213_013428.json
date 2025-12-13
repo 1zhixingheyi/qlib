@@ -1,0 +1,120 @@
+{
+  "test_info": {
+    "start_time": "2025-12-13T01:34:26.184285",
+    "python_version": "3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:38:07) [MSC v.1941 64 bit (AMD64)]",
+    "platform": "win32"
+  },
+  "module_status": {
+    "xtdata": {
+      "available": true,
+      "module_path": "D:\\Programs\\Python\\Python313\\Lib\\site-packages\\xtquant\\xtdata.py",
+      "functions": [
+        "QuoteServer",
+        "add_sector",
+        "bind_formula",
+        "bnd_get_amount_change",
+        "bnd_get_call_info",
+        "bnd_get_conversion_price",
+        "bnd_get_put_info",
+        "call_formula",
+        "compute_coming_trading_calendar",
+        "connect",
+        "create_array",
+        "create_formula",
+        "create_sector",
+        "create_sector_folder",
+        "data_dir",
+        "datetime_to_timetag",
+        "debug_mode",
+        "default_data_dir",
+        "del_formula",
+        "disconnect"
+      ]
+    },
+    "xttrader": {
+      "available": true,
+      "module_path": "D:\\Programs\\Python\\Python313\\Lib\\site-packages\\xtquant\\xttrader.py",
+      "functions": [
+        "XtQuantTrader",
+        "XtQuantTraderCallback",
+        "bson",
+        "cp",
+        "title"
+      ]
+    },
+    "xtconstant": {
+      "available": true,
+      "constants": [
+        "ACCOUNT_STATUSING",
+        "ACCOUNT_STATUS_ASSIS_FAIL",
+        "ACCOUNT_STATUS_CLOSED",
+        "ACCOUNT_STATUS_CORRECTING",
+        "ACCOUNT_STATUS_DISABLEBYSYS",
+        "ACCOUNT_STATUS_DISABLEBYUSER",
+        "ACCOUNT_STATUS_FAIL",
+        "ACCOUNT_STATUS_INITING",
+        "ACCOUNT_STATUS_INVALID",
+        "ACCOUNT_STATUS_OK",
+        "ACCOUNT_STATUS_WAITING_LOGIN",
+        "ACCOUNT_TYPE_DICT",
+        "AT_BANK",
+        "AT_IB",
+        "AT_INTERBANK",
+        "AT_NS_TRUSTBANK",
+        "AT_OFFSITEBANKING",
+        "AT_OTC",
+        "AT_OUTTER_FUTURE",
+        "COMPOSE_CLOSE_LONG_HISTORY_FIRST"
+      ]
+    }
+  },
+  "connection_status": {
+    "xtdata_connect": {
+      "success": true,
+      "result": "<xtquant.datacenter.IPythonApiClient object at 0x00000218F8A5FC70>",
+      "result_type": "IPythonApiClient",
+      "execution_time": 0.029374361038208008
+    }
+  },
+  "interface_tests": {
+    "connection": {
+      "get_client_info": {
+        "success": false,
+        "timestamp": "2025-12-13T01:34:28.259964",
+        "execution_time_seconds": 7.867813110351562e-06,
+        "error_message": "module 'xtquant.xtdata' has no attribute 'get_client_info'"
+      }
+    },
+    "trading": {
+      "XtQuantTrader_init": {
+        "success": false,
+        "timestamp": "2025-12-13T01:34:28.294509",
+        "execution_time_seconds": 0.0342860221862793,
+        "error_message": "'NoneType' object has no attribute 'encode'"
+      }
+    }
+  },
+  "summary": {
+    "total_tests": 2,
+    "successful_tests": 0,
+    "failed_tests": 2,
+    "overall_success_rate": 0.0,
+    "categories": {
+      "connection": {
+        "total": 1,
+        "successful": 0,
+        "failed": 1,
+        "success_rate": 0.0
+      },
+      "trading": {
+        "total": 1,
+        "successful": 0,
+        "failed": 1,
+        "success_rate": 0.0
+      }
+    },
+    "qmt_connected": false,
+    "end_time": "2025-12-13T01:34:28.311479",
+    "total_duration_seconds": 2.1272
+  }
+}

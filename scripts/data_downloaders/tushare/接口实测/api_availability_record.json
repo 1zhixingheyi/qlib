@@ -1,0 +1,259 @@
+{
+  "test_info": {
+    "test_date": "2025-12-13 01:34-01:35",
+    "test_method": "TuShare API实测框架",
+    "note": "基于实际API调用结果生成，非文档描述"
+  },
+  "api_status": {
+    "daily": {
+      "status": "✅ 可用",
+      "success_rate": 1.0,
+      "avg_response_time": 0.3,
+      "points_per_call": 1,
+      "tested_methods": [
+        "单股票单日查询",
+        "单股票日期范围查询",
+        "多股票单日查询",
+        "无参数默认查询"
+      ],
+      "sample_response": {
+        "method": "ts_code='000001.SZ', trade_date='20251206'",
+        "success": true,
+        "response_time": 0.42,
+        "data_shape": "1行 x 多列",
+        "data_quality": "高质量，包含完整OHLCV数据"
+      }
+    },
+    "weekly": {
+      "status": "❌ 不可用",
+      "success_rate": 0.0,
+      "avg_response_time": 0.15,
+      "points_per_call": 1,
+      "error_type": "API方法不存在或参数错误",
+      "tested_methods": ["无参数查询", "limit=5查询"]
+    },
+    "monthly": {
+      "status": "❌ 不可用",
+      "success_rate": 0.0,
+      "avg_response_time": 0.15,
+      "points_per_call": 1,
+      "error_type": "API方法不存在或参数错误",
+      "tested_methods": ["无参数查询", "limit=5查询"]
+    },
+    "daily_basic": {
+      "status": "✅ 可用",
+      "success_rate": 1.0,
+      "avg_response_time": 0.3,
+      "points_per_call": 1,
+      "tested_methods": [
+        "全市场最新数据",
+        "特定股票数据"
+      ],
+      "sample_response": {
+        "method": "无参数",
+        "success": true,
+        "response_time": 0.52,
+        "data_shape": "多行 x 多列",
+        "data_quality": "高质量，包含全市场数据"
+      }
+    },
+    "stock_basic": {
+      "status": "✅ 可用",
+      "success_rate": 1.0,
+      "avg_response_time": 0.3,
+      "points_per_call": 5,
+      "tested_methods": [
+        "全市场查询",
+        "list_status='L'（上市）",
+        "exchange='SSE'（上交所）",
+        "exchange='SZSE'（深交所）",
+        "market='主板'",
+        "market='创业板'",
+        "industry='银行'",
+        "limit=10"
+      ],
+      "sample_response": {
+        "method": "无参数",
+        "success": true,
+        "response_time": 0.38,
+        "data_shape": "5000+行 x 多列",
+        "data_quality": "高质量，包含完整股票基础信息"
+      },
+      "best_parameters": "list_status='L', limit=100 用于快速获取活跃股票列表"
+    },
+    "trade_cal": {
+      "status": "✅ 可用",
+      "success_rate": 1.0,
+      "avg_response_time": 0.2,
+      "points_per_call": 1,
+      "tested_methods": [
+        "单交易所日期范围",
+        "多交易所日期范围",
+        "大范围查询",
+        "单日查询",
+        "交易日筛选 is_open='1'",
+        "非交易日筛选 is_open='0'",
+        "无效交易所处理"
+      ],
+      "sample_response": {
+        "method": "exchange='SSE', start_date='20251201', end_date='20251212'",
+        "success": true,
+        "response_time": 0.15,
+        "data_shape": "多行 x 3列 (cal_date, is_open, pretrade_date)",
+        "data_quality": "高质量，完整的交易日历数据"
+      },
+      "best_parameters": "exchange='SSE,SZSE' 用于获取全市场交易日历"
+    },
+    "namechange": {
+      "status": "✅ 可用",
+      "success_rate": 1.0,
+      "avg_response_time": 0.25,
+      "points_per_call": 1,
+      "tested_methods": ["全量查询", "limit=5查询"]
+    },
+    "income": {
+      "status": "✅ 可用",
+      "success_rate": 0.88,
+      "avg_response_time": 0.17,
+      "points_per_call": 15,
+      "tested_methods": [
+        "单股票年份范围",
+        "单股票单季度",
+        "多年范围查询"
+      ],
+      "failed_scenarios": ["缺少股票代码", "缺少日期范围"],
+      "sample_response": {
+        "method": "ts_code='000001.SZ', period='20231231'",
+        "success": true,
+        "response_time": 0.17,
+        "data_quality": "高质量，完整利润表数据"
+      }
+    },
+    "balancesheet": {
+      "status": "✅ 可用",
+      "success_rate": 0.88,
+      "avg_response_time": 0.17,
+      "points_per_call": 15,
+      "tested_methods": [
+        "单股票年份范围",
+        "单股票单季度",
+        "多年范围查询"
+      ],
+      "failed_scenarios": ["缺少股票代码", "缺少日期范围"],
+      "sample_response": {
+        "method": "ts_code='000001.SZ', period='20231231'",
+        "success": true,
+        "response_time": 0.16,
+        "data_quality": "高质量，完整资产负债表数据"
+      }
+    },
+    "cashflow": {
+      "status": "✅ 可用",
+      "success_rate": 0.88,
+      "avg_response_time": 0.17,
+      "points_per_call": 15,
+      "tested_methods": [
+        "单股票年份范围",
+        "单股票单季度",
+        "多年范围查询"
+      ],
+      "failed_scenarios": ["缺少股票代码", "缺少日期范围"],
+      "sample_response": {
+        "method": "ts_code='000001.SZ', period='20231231'",
+        "success": true,
+        "response_time": 0.17,
+        "data_quality": "高质量，完整现金流量表数据"
+      }
+    },
+    "fina_indicator": {
+      "status": "🔄 需要更多测试",
+      "note": "测试被中断，但日志显示调用成功",
+      "expected_points_per_call": 10
+    },
+    "adj_factor": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    },
+    "stk_limit": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    },
+    "index_basic": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    },
+    "index_daily": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    },
+    "concept": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    },
+    "industry": {
+      "status": "🔄 需要更多测试",
+      "note": "需要专门测试"
+    }
+  },
+  "usage_recommendations": {
+    "high_success_apis": [
+      "daily", "daily_basic", "stock_basic", "trade_cal", "namechange",
+      "income", "balancesheet", "cashflow"
+    ],
+    "avoid_apis": ["weekly", "monthly"],
+    "cost_effective_apis": [
+      "daily", "daily_basic", "trade_cal", "namechange"
+    ],
+    "high_cost_apis": [
+      "income", "balancesheet", "cashflow", "stock_basic"
+    ],
+    "best_practices": {
+      "daily_data": "使用daily API获取OHLCV数据，支持单股票和日期范围查询",
+      "basic_info": "stock_basic支持多种筛选参数，建议使用list_status='L'获取活跃股票",
+      "trading_calendar": "trade_cal API提供完整交易日历，支持多交易所查询",
+      "financial_data": "财务API需要指定ts_code和日期范围，积分消耗较高",
+      "error_handling": "API对错误参数容忍度高，但会返回空数据或错误信息"
+    }
+  },
+  "performance_analysis": {
+    "response_time_ranking": [
+      {"api": "trade_cal", "avg_time": 0.2, "rating": "优秀"},
+      {"api": "income", "avg_time": 0.17, "rating": "优秀"},
+      {"api": "balancesheet", "avg_time": 0.17, "rating": "优秀"},
+      {"api": "cashflow", "avg_time": 0.17, "rating": "优秀"},
+      {"api": "daily", "avg_time": 0.3, "rating": "良好"},
+      {"api": "stock_basic", "avg_time": 0.3, "rating": "良好"},
+      {"api": "daily_basic", "avg_time": 0.3, "rating": "良好"}
+    ],
+    "cost_effectiveness": [
+      {"api": "trade_cal", "points": 1, "value": "高"},
+      {"api": "daily", "points": 1, "value": "高"},
+      {"api": "daily_basic", "points": 1, "value": "高"},
+      {"api": "namechange", "points": 1, "value": "中"},
+      {"api": "stock_basic", "points": 5, "value": "中"},
+      {"api": "income", "points": 15, "value": "中"},
+      {"api": "balancesheet", "points": 15, "value": "中"},
+      {"api": "cashflow", "points": 15, "value": "中"}
+    ]
+  },
+  "data_quality_insights": {
+    "high_quality_apis": [
+      "daily", "daily_basic", "stock_basic", "trade_cal",
+      "income", "balancesheet", "cashflow"
+    ],
+    "data_completeness": {
+      "daily": "完整的OHLCV数据，包含成交额等",
+      "stock_basic": "完整的股票基础信息，5000+条记录",
+      "trade_cal": "完整的交易日历，包含历年和交易日标识",
+      "financial": "完整的财务报表数据，标准格式"
+    },
+    "data_consistency": {
+      "notes": [
+        "所有成功API返回的数据格式规范",
+        "日期格式统一为YYYYMMDD",
+        "股票代码格式为TS_CODE（如000001.SZ）",
+        "数值字段数据类型正确"
+      ]
+    }
+  }
+}

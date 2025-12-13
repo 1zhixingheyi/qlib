@@ -1,0 +1,986 @@
+{
+  "analysis_info": {
+    "start_time": "2025-12-13T01:42:54.066836",
+    "end_time": "2025-12-13T01:42:59.787198",
+    "total_duration": 5.720363
+  },
+  "interface_analysis": {
+    "get_market_data": [
+      {
+        "test_name": "基础单股票日线",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1d",
+          "start_time": "20241201",
+          "end_time": "20241210"
+        },
+        "expected": "单个股票OHLCV数据",
+        "success": true,
+        "execution_time": 0.04436755180358887,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (1, 7)",
+            "open": "DataFrame (1, 7)",
+            "high": "DataFrame (1, 7)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.395601"
+      },
+      {
+        "test_name": "多股票日线",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ",
+            "600000.SH",
+            "000002.SZ"
+          ],
+          "period": "1d",
+          "start_time": "20241201",
+          "end_time": "20241210"
+        },
+        "expected": "多个股票OHLCV数据",
+        "success": true,
+        "execution_time": 0.04197216033935547,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (3, 7)",
+            "open": "DataFrame (3, 7)",
+            "high": "DataFrame (3, 7)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.437661"
+      },
+      {
+        "test_name": "单股票分钟线",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1m",
+          "start_time": "20241201",
+          "end_time": "20241202"
+        },
+        "expected": "分钟级OHLCV数据",
+        "success": true,
+        "execution_time": 0.10315608978271484,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (1, 0)",
+            "open": "DataFrame (1, 0)",
+            "high": "DataFrame (1, 0)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.540895"
+      },
+      {
+        "test_name": "5分钟K线",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "5m",
+          "start_time": "20241201",
+          "end_time": "20241202"
+        },
+        "expected": "5分钟K线数据",
+        "success": true,
+        "execution_time": 0.04035449028015137,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (1, 0)",
+            "open": "DataFrame (1, 0)",
+            "high": "DataFrame (1, 0)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.581303"
+      },
+      {
+        "test_name": "tick数据",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "tick",
+          "start_time": "20241201",
+          "end_time": "20241201"
+        },
+        "expected": "tick级分笔数据",
+        "success": true,
+        "execution_time": 0.007723093032836914,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含1个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ"
+            ],
+            "sample_keys": [
+              "000001.SZ"
+            ],
+            "key_count": 1
+          },
+          "sample_data": {
+            "000001.SZ": "ndarray (0,)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.589078"
+      },
+      {
+        "test_name": "指定数量获取",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1d",
+          "count": 10
+        },
+        "expected": "最近10条日线数据",
+        "success": true,
+        "execution_time": 0.005892753601074219,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (1, 10)",
+            "open": "DataFrame (1, 10)",
+            "high": "DataFrame (1, 10)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.595021"
+      },
+      {
+        "test_name": "复权类型前复权",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1d",
+          "start_time": "20241101",
+          "end_time": "20241210",
+          "dividend_type": "front"
+        },
+        "expected": "前复权日线数据",
+        "success": true,
+        "execution_time": 0.006575584411621094,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含11个键",
+          "data_structure": {
+            "keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume",
+              "amount",
+              "settelementPrice",
+              "openInterest",
+              "preClose",
+              "suspendFlag"
+            ],
+            "sample_keys": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close"
+            ],
+            "key_count": 11
+          },
+          "sample_data": {
+            "time": "DataFrame (1, 28)",
+            "open": "DataFrame (1, 28)",
+            "high": "DataFrame (1, 28)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:55.601666"
+      }
+    ],
+    "get_market_data_ex": [
+      {
+        "test_name": "指定字段获取",
+        "parameters": {
+          "field_list": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume"
+          ],
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1d",
+          "start_time": "20241201",
+          "end_time": "20241210"
+        },
+        "expected": "指定字段的日线数据",
+        "success": true,
+        "execution_time": 0.0043256282806396484,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含1个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ"
+            ],
+            "sample_keys": [
+              "000001.SZ"
+            ],
+            "key_count": 1
+          },
+          "sample_data": {
+            "000001.SZ": "DataFrame (7, 5)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:56.606563"
+      },
+      {
+        "test_name": "获取所有字段",
+        "parameters": {
+          "field_list": [],
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1d",
+          "start_time": "20241201",
+          "end_time": "20241210"
+        },
+        "expected": "所有可用字段的数据",
+        "success": true,
+        "execution_time": 0.00438237190246582,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含1个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ"
+            ],
+            "sample_keys": [
+              "000001.SZ"
+            ],
+            "key_count": 1
+          },
+          "sample_data": {
+            "000001.SZ": "DataFrame (7, 11)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:56.611017"
+      },
+      {
+        "test_name": "多股票指定字段",
+        "parameters": {
+          "field_list": [
+            "close",
+            "volume",
+            "amount"
+          ],
+          "stock_list": [
+            "000001.SZ",
+            "600000.SH"
+          ],
+          "period": "1d",
+          "start_time": "20241201",
+          "end_time": "20241210"
+        },
+        "expected": "多股票指定字段数据",
+        "success": true,
+        "execution_time": 0.0040776729583740234,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含2个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ",
+              "600000.SH"
+            ],
+            "sample_keys": [
+              "000001.SZ",
+              "600000.SH"
+            ],
+            "key_count": 2
+          },
+          "sample_data": {
+            "000001.SZ": "DataFrame (7, 3)",
+            "600000.SH": "DataFrame (7, 3)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:56.615146"
+      },
+      {
+        "test_name": "填充缺失数据",
+        "parameters": {
+          "field_list": [
+            "open",
+            "close"
+          ],
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1m",
+          "start_time": "20241201",
+          "end_time": "20241202",
+          "fill_data": true
+        },
+        "expected": "填充缺失的分钟数据",
+        "success": true,
+        "execution_time": 0.002094745635986328,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含1个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ"
+            ],
+            "sample_keys": [
+              "000001.SZ"
+            ],
+            "key_count": 1
+          },
+          "sample_data": {
+            "000001.SZ": "DataFrame (0, 2)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:56.617282"
+      },
+      {
+        "test_name": "分钟数据指定数量",
+        "parameters": {
+          "field_list": [
+            "close",
+            "volume"
+          ],
+          "stock_list": [
+            "000001.SZ"
+          ],
+          "period": "1m",
+          "count": 100
+        },
+        "expected": "最近100条分钟数据",
+        "success": true,
+        "execution_time": 0.003161907196044922,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含1个键",
+          "data_structure": {
+            "keys": [
+              "000001.SZ"
+            ],
+            "sample_keys": [
+              "000001.SZ"
+            ],
+            "key_count": 1
+          },
+          "sample_data": {
+            "000001.SZ": "DataFrame (100, 2)"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:56.620494"
+      }
+    ],
+    "get_sector_list": [
+      {
+        "test_name": "获取所有板块",
+        "parameters": {},
+        "expected": "返回所有可用板块列表",
+        "success": true,
+        "execution_time": 0.05388641357421875,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含6290个元素",
+          "data_structure": {
+            "length": 6290,
+            "first_item_type": "str"
+          },
+          "sample_data": {
+            "first_items": [
+              "上期所",
+              "上证A股",
+              "上证B股",
+              "上证期权",
+              "上证转债"
+            ]
+          }
+        },
+        "timestamp": "2025-12-13T01:42:57.675213"
+      }
+    ],
+    "get_stock_list_in_sector": [
+      {
+        "test_name": "沪深A股板块",
+        "parameters": {
+          "sector_name": "沪深A股"
+        },
+        "expected": "返回沪深A股所有股票代码",
+        "success": true,
+        "execution_time": 0.012158393859863281,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含5174个元素",
+          "data_structure": {
+            "length": 5174,
+            "first_item_type": "str"
+          },
+          "sample_data": {
+            "first_items": [
+              "600051.SH",
+              "605090.SH",
+              "600025.SH",
+              "601222.SH",
+              "688031.SH"
+            ]
+          }
+        },
+        "timestamp": "2025-12-13T01:42:57.687476"
+      },
+      {
+        "test_name": "创业板板块",
+        "parameters": {
+          "sector_name": "创业板"
+        },
+        "expected": "返回创业板所有股票代码",
+        "success": true,
+        "execution_time": 0.007165431976318359,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含1392个元素",
+          "data_structure": {
+            "length": 1392,
+            "first_item_type": "str"
+          },
+          "sample_data": {
+            "first_items": [
+              "300344.SZ",
+              "301558.SZ",
+              "301137.SZ",
+              "301041.SZ",
+              "301035.SZ"
+            ]
+          }
+        },
+        "timestamp": "2025-12-13T01:42:57.694729"
+      },
+      {
+        "test_name": "科创板板块",
+        "parameters": {
+          "sector_name": "科创板"
+        },
+        "expected": "返回科创板所有股票代码",
+        "success": true,
+        "execution_time": 0.014918804168701172,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含594个元素",
+          "data_structure": {
+            "length": 594,
+            "first_item_type": "str"
+          },
+          "sample_data": {
+            "first_items": [
+              "688031.SH",
+              "688045.SH",
+              "688528.SH",
+              "688133.SH",
+              "688147.SH"
+            ]
+          }
+        },
+        "timestamp": "2025-12-13T01:42:57.709712"
+      },
+      {
+        "test_name": "ETF板块",
+        "parameters": {
+          "sector_name": "ETF"
+        },
+        "expected": "返回所有ETF代码",
+        "success": true,
+        "execution_time": 0.06661105155944824,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回空列表",
+          "data_structure": {},
+          "sample_data": null
+        },
+        "timestamp": "2025-12-13T01:42:57.776368"
+      }
+    ],
+    "get_instrument_detail": [
+      {
+        "test_name": "深交所股票详情",
+        "parameters": {
+          "stock_code": "000001.SZ"
+        },
+        "expected": "返回深交所股票详细基础信息",
+        "success": true,
+        "execution_time": 0.002140522003173828,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含31个键",
+          "data_structure": {
+            "keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName",
+              "ProductType",
+              "ExchangeCode",
+              "UniCode",
+              "CreateDate",
+              "OpenDate",
+              "ExpireDate",
+              "TradingDay",
+              "PreClose",
+              "SettlementPrice",
+              "UpStopPrice",
+              "DownStopPrice",
+              "FloatVolume",
+              "TotalVolume",
+              "LongMarginRatio",
+              "ShortMarginRatio",
+              "PriceTick",
+              "VolumeMultiple",
+              "MainContract",
+              "LastVolume",
+              "InstrumentStatus",
+              "IsTrading",
+              "IsRecent",
+              "ProductTradeQuota",
+              "ContractTradeQuota",
+              "ProductOpenInterestQuota",
+              "ContractOpenInterestQuota"
+            ],
+            "sample_keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName"
+            ],
+            "key_count": 31
+          },
+          "sample_data": {
+            "ExchangeID": "SZ",
+            "InstrumentID": "000001",
+            "InstrumentName": "平安银行"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.778946"
+      },
+      {
+        "test_name": "上交所股票详情",
+        "parameters": {
+          "stock_code": "600000.SH"
+        },
+        "expected": "返回上交所股票详细基础信息",
+        "success": true,
+        "execution_time": 0.0011408329010009766,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含31个键",
+          "data_structure": {
+            "keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName",
+              "ProductType",
+              "ExchangeCode",
+              "UniCode",
+              "CreateDate",
+              "OpenDate",
+              "ExpireDate",
+              "TradingDay",
+              "PreClose",
+              "SettlementPrice",
+              "UpStopPrice",
+              "DownStopPrice",
+              "FloatVolume",
+              "TotalVolume",
+              "LongMarginRatio",
+              "ShortMarginRatio",
+              "PriceTick",
+              "VolumeMultiple",
+              "MainContract",
+              "LastVolume",
+              "InstrumentStatus",
+              "IsTrading",
+              "IsRecent",
+              "ProductTradeQuota",
+              "ContractTradeQuota",
+              "ProductOpenInterestQuota",
+              "ContractOpenInterestQuota"
+            ],
+            "sample_keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName"
+            ],
+            "key_count": 31
+          },
+          "sample_data": {
+            "ExchangeID": "SH",
+            "InstrumentID": "600000",
+            "InstrumentName": "浦发银行"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.780134"
+      },
+      {
+        "test_name": "创业板股票详情",
+        "parameters": {
+          "stock_code": "300001.SZ"
+        },
+        "expected": "返回创业板股票详细基础信息",
+        "success": true,
+        "execution_time": 0.0036487579345703125,
+        "result_analysis": {
+          "return_type": "dict",
+          "summary": "返回字典，包含31个键",
+          "data_structure": {
+            "keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName",
+              "ProductType",
+              "ExchangeCode",
+              "UniCode",
+              "CreateDate",
+              "OpenDate",
+              "ExpireDate",
+              "TradingDay",
+              "PreClose",
+              "SettlementPrice",
+              "UpStopPrice",
+              "DownStopPrice",
+              "FloatVolume",
+              "TotalVolume",
+              "LongMarginRatio",
+              "ShortMarginRatio",
+              "PriceTick",
+              "VolumeMultiple",
+              "MainContract",
+              "LastVolume",
+              "InstrumentStatus",
+              "IsTrading",
+              "IsRecent",
+              "ProductTradeQuota",
+              "ContractTradeQuota",
+              "ProductOpenInterestQuota",
+              "ContractOpenInterestQuota"
+            ],
+            "sample_keys": [
+              "ExchangeID",
+              "InstrumentID",
+              "InstrumentName",
+              "ProductID",
+              "ProductName"
+            ],
+            "key_count": 31
+          },
+          "sample_data": {
+            "ExchangeID": "SZ",
+            "InstrumentID": "300001",
+            "InstrumentName": "特锐德"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.783826"
+      }
+    ],
+    "get_trading_dates": [
+      {
+        "test_name": "上交所交易日历",
+        "parameters": {
+          "market": "SH",
+          "start_time": "20241201",
+          "end_time": "20241231"
+        },
+        "expected": "返回上交所指定日期范围交易日",
+        "success": true,
+        "execution_time": 0.0004277229309082031,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含22个元素",
+          "data_structure": {
+            "length": 22,
+            "first_item_type": "int"
+          },
+          "sample_data": {
+            "first_item_type": "int",
+            "first_item_preview": "1733068800000"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.784301"
+      },
+      {
+        "test_name": "深交所交易日历",
+        "parameters": {
+          "market": "SZ",
+          "start_time": "20241201",
+          "end_time": "20241231"
+        },
+        "expected": "返回深交所指定日期范围交易日",
+        "success": true,
+        "execution_time": 0.00033593177795410156,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含22个元素",
+          "data_structure": {
+            "length": 22,
+            "first_item_type": "int"
+          },
+          "sample_data": {
+            "first_item_type": "int",
+            "first_item_preview": "1733068800000"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.784671"
+      },
+      {
+        "test_name": "指定数量交易日",
+        "parameters": {
+          "market": "SH",
+          "count": 20
+        },
+        "expected": "返回上交所最近20个交易日",
+        "success": true,
+        "execution_time": 0.0004088878631591797,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回列表，包含20个元素",
+          "data_structure": {
+            "length": 20,
+            "first_item_type": "int"
+          },
+          "sample_data": {
+            "first_item_type": "int",
+            "first_item_preview": "1763308800000"
+          }
+        },
+        "timestamp": "2025-12-13T01:42:58.785122"
+      },
+      {
+        "test_name": "期货交易日历",
+        "parameters": {
+          "market": "SF",
+          "start_time": "20241201",
+          "end_time": "20241231"
+        },
+        "expected": "返回上期所交易日历",
+        "success": true,
+        "execution_time": 0.00033283233642578125,
+        "result_analysis": {
+          "return_type": "list",
+          "summary": "返回空列表",
+          "data_structure": {},
+          "sample_data": null
+        },
+        "timestamp": "2025-12-13T01:42:58.785484"
+      }
+    ],
+    "download_history_data": [
+      {
+        "test_name": "单股票日线下载",
+        "parameters": {
+          "stock_list": "000001.SZ",
+          "period": "1d",
+          "incrementally": true
+        },
+        "expected": "增量下载单股票日线历史数据",
+        "success": false,
+        "execution_time": 1.4066696166992188e-05,
+        "error_message": "download_history_data() got an unexpected keyword argument 'stock_list'",
+        "error_traceback": "Traceback (most recent call last):\n  File \"E:\\AI\\AI_project\\qlib\\scripts\\data_downloaders\\qmt\\接口实测\\qmt_interface_usage_analyzer.py\", line 407, in _execute_test_case\n    result = func(**test_case['params'])\nTypeError: download_history_data() got an unexpected keyword argument 'stock_list'\n",
+        "timestamp": "2025-12-13T01:42:59.786682"
+      },
+      {
+        "test_name": "多股票日线下载",
+        "parameters": {
+          "stock_list": [
+            "000001.SZ",
+            "600000.SH"
+          ],
+          "period": "1d",
+          "incrementally": true
+        },
+        "expected": "增量下载多股票日线历史数据",
+        "success": false,
+        "execution_time": 5.245208740234375e-06,
+        "error_message": "download_history_data() got an unexpected keyword argument 'stock_list'",
+        "error_traceback": "Traceback (most recent call last):\n  File \"E:\\AI\\AI_project\\qlib\\scripts\\data_downloaders\\qmt\\接口实测\\qmt_interface_usage_analyzer.py\", line 407, in _execute_test_case\n    result = func(**test_case['params'])\nTypeError: download_history_data() got an unexpected keyword argument 'stock_list'\n",
+        "timestamp": "2025-12-13T01:42:59.786881"
+      },
+      {
+        "test_name": "分钟数据下载",
+        "parameters": {
+          "stock_list": "000001.SZ",
+          "period": "1m",
+          "incrementally": false
+        },
+        "expected": "全量下载分钟线历史数据",
+        "success": false,
+        "execution_time": 3.337860107421875e-06,
+        "error_message": "download_history_data() got an unexpected keyword argument 'stock_list'",
+        "error_traceback": "Traceback (most recent call last):\n  File \"E:\\AI\\AI_project\\qlib\\scripts\\data_downloaders\\qmt\\接口实测\\qmt_interface_usage_analyzer.py\", line 407, in _execute_test_case\n    result = func(**test_case['params'])\nTypeError: download_history_data() got an unexpected keyword argument 'stock_list'\n",
+        "timestamp": "2025-12-13T01:42:59.787022"
+      },
+      {
+        "test_name": "5分钟数据下载",
+        "parameters": {
+          "stock_list": "000001.SZ",
+          "period": "5m",
+          "incrementally": true
+        },
+        "expected": "增量下载5分钟线历史数据",
+        "success": false,
+        "execution_time": 2.86102294921875e-06,
+        "error_message": "download_history_data() got an unexpected keyword argument 'stock_list'",
+        "error_traceback": "Traceback (most recent call last):\n  File \"E:\\AI\\AI_project\\qlib\\scripts\\data_downloaders\\qmt\\接口实测\\qmt_interface_usage_analyzer.py\", line 407, in _execute_test_case\n    result = func(**test_case['params'])\nTypeError: download_history_data() got an unexpected keyword argument 'stock_list'\n",
+        "timestamp": "2025-12-13T01:42:59.787153"
+      }
+    ]
+  },
+  "recommendations": {
+    "performance": [
+      "get_market_data: 响应速度快，适合频繁调用",
+      "get_market_data_ex: 响应速度快，适合频繁调用",
+      "get_sector_list: 响应速度快，适合频繁调用",
+      "get_stock_list_in_sector: 响应速度快，适合频繁调用",
+      "get_instrument_detail: 响应速度快，适合频繁调用",
+      "get_trading_dates: 响应速度快，适合频繁调用"
+    ],
+    "usage_patterns": [],
+    "best_practices": []
+  }
+}

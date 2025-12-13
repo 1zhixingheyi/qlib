@@ -1,0 +1,128 @@
+{
+  "available": [
+    {
+      "name": "A股实时行情数据(新浪)",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "分钟级历史数据",
+      "success_rate": 100.0,
+      "total_tests": 3,
+      "successful_tests": 3
+    },
+    {
+      "name": "A股日线数据(新浪)",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "个股信息查询",
+      "success_rate": 100.0,
+      "total_tests": 2,
+      "successful_tests": 2
+    },
+    {
+      "name": "指数日线数据",
+      "success_rate": 100.0,
+      "total_tests": 3,
+      "successful_tests": 3
+    },
+    {
+      "name": "全球期货实时数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "期货日线数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "基金持仓数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "开放式基金信息",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "中国CPI数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "中国GDP数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "中国PMI数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "中国PPI数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    },
+    {
+      "name": "交易日历数据",
+      "success_rate": 100.0,
+      "total_tests": 1,
+      "successful_tests": 1
+    }
+  ],
+  "unstable": [],
+  "unavailable": [
+    {
+      "name": "A股历史行情数据",
+      "success_rate": 0.0,
+      "total_tests": 5,
+      "successful_tests": 0
+    },
+    {
+      "name": "A股实时行情数据(东财)",
+      "success_rate": 0.0,
+      "total_tests": 1,
+      "successful_tests": 0
+    },
+    {
+      "name": "期货现货数据",
+      "success_rate": 0.0,
+      "total_tests": 2,
+      "successful_tests": 0
+    },
+    {
+      "name": "ETF实时数据",
+      "success_rate": 0.0,
+      "total_tests": 1,
+      "successful_tests": 0
+    },
+    {
+      "name": "中国M2数据",
+      "success_rate": 0.0,
+      "total_tests": 1,
+      "successful_tests": 0
+    }
+  ],
+  "test_time": "2025-12-13 01:38:09",
+  "summary": {
+    "total_interfaces": 19,
+    "available_count": 14,
+    "unstable_count": 0,
+    "unavailable_count": 5
+  }
+}
