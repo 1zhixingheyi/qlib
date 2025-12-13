@@ -1,0 +1,1377 @@
+{
+  "test_info": {
+    "start_time": "2025-12-13 01:36:33",
+    "end_time": "2025-12-13 01:38:09",
+    "duration_seconds": 95.780877
+  },
+  "summary": {
+    "total_tests": 29,
+    "successful_tests": 19,
+    "failed_tests": 10,
+    "success_rate": 65.51724137931035
+  },
+  "performance": {
+    "avg_execution_time": 2.7991779014982026,
+    "max_execution_time": 51.6276421546936
+  },
+  "quality": {
+    "avg_quality_score": 81.64898132427844
+  },
+  "interface_stats": {
+    "A股历史行情数据": {
+      "total": 5,
+      "success": 0,
+      "total_time": 1.0173842906951904
+    },
+    "A股实时行情数据(东财)": {
+      "total": 1,
+      "success": 0,
+      "total_time": 3.959991455078125
+    },
+    "A股实时行情数据(新浪)": {
+      "total": 1,
+      "success": 1,
+      "total_time": 51.6276421546936
+    },
+    "分钟级历史数据": {
+      "total": 3,
+      "success": 3,
+      "total_time": 5.644954204559326
+    },
+    "A股日线数据(新浪)": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.6683599948883057
+    },
+    "个股信息查询": {
+      "total": 2,
+      "success": 2,
+      "total_time": 0.5528416633605957
+    },
+    "指数日线数据": {
+      "total": 3,
+      "success": 3,
+      "total_time": 1.167342185974121
+    },
+    "全球期货实时数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 6.097533702850342
+    },
+    "期货日线数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.8532330989837646
+    },
+    "期货现货数据": {
+      "total": 2,
+      "success": 0,
+      "total_time": 0.7272207736968994
+    },
+    "ETF实时数据": {
+      "total": 1,
+      "success": 0,
+      "total_time": 0.6193292140960693
+    },
+    "基金持仓数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 1.4643099308013916
+    },
+    "开放式基金信息": {
+      "total": 1,
+      "success": 1,
+      "total_time": 5.228673696517944
+    },
+    "中国CPI数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.9004569053649902
+    },
+    "中国GDP数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.15878582000732422
+    },
+    "中国M2数据": {
+      "total": 1,
+      "success": 0,
+      "total_time": 1.2636184692382812e-05
+    },
+    "中国PMI数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.18060636520385742
+    },
+    "中国PPI数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.18076705932617188
+    },
+    "交易日历数据": {
+      "total": 1,
+      "success": 1,
+      "total_time": 0.12671399116516113
+    }
+  },
+  "detailed_results": [
+    {
+      "interface_name": "A股历史行情数据",
+      "function_name": "stock_zh_a_hist",
+      "parameters": {
+        "symbol": "000001"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.48073601722717285,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:34"
+    },
+    {
+      "interface_name": "A股历史行情数据",
+      "function_name": "stock_zh_a_hist",
+      "parameters": {
+        "symbol": "000001",
+        "period": "daily",
+        "start_date": "20241201",
+        "end_date": "20241210"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.1409285068511963,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:34"
+    },
+    {
+      "interface_name": "A股历史行情数据",
+      "function_name": "stock_zh_a_hist",
+      "parameters": {
+        "symbol": "000001",
+        "adjust": "qfq"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.134446382522583,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:35"
+    },
+    {
+      "interface_name": "A股历史行情数据",
+      "function_name": "stock_zh_a_hist",
+      "parameters": {
+        "symbol": "000001",
+        "adjust": "hfq"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.13202738761901855,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:35"
+    },
+    {
+      "interface_name": "A股历史行情数据",
+      "function_name": "stock_zh_a_hist",
+      "parameters": {
+        "symbol": "600036"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.12924599647521973,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:36"
+    },
+    {
+      "interface_name": "A股实时行情数据(东财)",
+      "function_name": "stock_zh_a_spot_em",
+      "parameters": {},
+      "status": "❌不可用",
+      "execution_time": 3.959991455078125,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:36:41"
+    },
+    {
+      "interface_name": "A股实时行情数据(新浪)",
+      "function_name": "stock_zh_a_spot",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 51.6276421546936,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          5456,
+          14
+        ],
+        "columns": [
+          "代码",
+          "名称",
+          "最新价",
+          "涨跌额",
+          "涨跌幅",
+          "买入",
+          "卖出",
+          "昨收",
+          "今开",
+          "最高",
+          "最低",
+          "成交量",
+          "成交额",
+          "时间戳"
+        ],
+        "sample_data": [
+          {
+            "代码": "bj920000",
+            "名称": "安徽凤凰",
+            "最新价": 19.25,
+            "涨跌额": 0.06,
+            "涨跌幅": 0.313,
+            "买入": 19.24,
+            "卖出": 19.25,
+            "昨收": 19.19,
+            "今开": 19.09,
+            "最高": 19.7,
+            "最低": 18.72,
+            "成交量": 2166825.0,
+            "成交额": 41978301.0,
+            "时间戳": "15:30:02"
+          },
+          {
+            "代码": "bj920001",
+            "名称": "纬达光电",
+            "最新价": 20.0,
+            "涨跌额": -0.13,
+            "涨跌幅": -0.646,
+            "买入": 19.95,
+            "卖出": 20.0,
+            "昨收": 20.13,
+            "今开": 19.94,
+            "最高": 20.61,
+            "最低": 19.5,
+            "成交量": 2238377.0,
+            "成交额": 45010335.0,
+            "时间戳": "15:30:02"
+          },
+          {
+            "代码": "bj920002",
+            "名称": "万达轴承",
+            "最新价": 109.72,
+            "涨跌额": 3.82,
+            "涨跌幅": 3.607,
+            "买入": 109.58,
+            "卖出": 109.72,
+            "昨收": 105.9,
+            "今开": 106.29,
+            "最高": 111.97,
+            "最低": 104.97,
+            "成交量": 2469509.0,
+            "成交额": 269599694.0,
+            "时间戳": "15:30:02"
+          }
+        ],
+        "quality_score": 100
+      },
+      "timestamp": "2025-12-13 01:37:33"
+    },
+    {
+      "interface_name": "分钟级历史数据",
+      "function_name": "stock_zh_a_minute",
+      "parameters": {
+        "symbol": "sh600000",
+        "period": "1"
+      },
+      "status": "✅可用",
+      "execution_time": 3.762573003768921,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          1970,
+          6
+        ],
+        "columns": [
+          "day",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "day": "2025-12-02 13:53:00",
+            "open": "11.470",
+            "high": "11.470",
+            "low": "11.460",
+            "close": "11.470",
+            "volume": "59700"
+          },
+          {
+            "day": "2025-12-02 13:54:00",
+            "open": "11.460",
+            "high": "11.470",
+            "low": "11.460",
+            "close": "11.470",
+            "volume": "70300"
+          },
+          {
+            "day": "2025-12-02 13:55:00",
+            "open": "11.470",
+            "high": "11.470",
+            "low": "11.450",
+            "close": "11.450",
+            "volume": "122900"
+          }
+        ],
+        "quality_score": 85.0
+      },
+      "timestamp": "2025-12-13 01:37:37"
+    },
+    {
+      "interface_name": "分钟级历史数据",
+      "function_name": "stock_zh_a_minute",
+      "parameters": {
+        "symbol": "sh600000",
+        "period": "5"
+      },
+      "status": "✅可用",
+      "execution_time": 0.8619668483734131,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          1970,
+          6
+        ],
+        "columns": [
+          "day",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "day": "2025-10-16 14:55:00",
+            "open": "13.330",
+            "high": "13.350",
+            "low": "13.300",
+            "close": "13.320",
+            "volume": "2002143"
+          },
+          {
+            "day": "2025-10-16 15:00:00",
+            "open": "13.310",
+            "high": "13.350",
+            "low": "13.310",
+            "close": "13.320",
+            "volume": "1597300"
+          },
+          {
+            "day": "2025-10-17 09:35:00",
+            "open": "13.290",
+            "high": "13.350",
+            "low": "13.110",
+            "close": "13.230",
+            "volume": "8765201"
+          }
+        ],
+        "quality_score": 85.0
+      },
+      "timestamp": "2025-12-13 01:37:38"
+    },
+    {
+      "interface_name": "分钟级历史数据",
+      "function_name": "stock_zh_a_minute",
+      "parameters": {
+        "symbol": "sh600000",
+        "period": "15"
+      },
+      "status": "✅可用",
+      "execution_time": 1.0204143524169922,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          1970,
+          6
+        ],
+        "columns": [
+          "day",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "day": "2025-06-16 14:45:00",
+            "open": "12.550",
+            "high": "12.580",
+            "low": "12.540",
+            "close": "12.560",
+            "volume": "3009112"
+          },
+          {
+            "day": "2025-06-16 15:00:00",
+            "open": "12.570",
+            "high": "12.600",
+            "low": "12.550",
+            "close": "12.580",
+            "volume": "5124428"
+          },
+          {
+            "day": "2025-06-17 09:45:00",
+            "open": "12.580",
+            "high": "12.650",
+            "low": "12.510",
+            "close": "12.550",
+            "volume": "6094890"
+          }
+        ],
+        "quality_score": 85.0
+      },
+      "timestamp": "2025-12-13 01:37:40"
+    },
+    {
+      "interface_name": "A股日线数据(新浪)",
+      "function_name": "stock_zh_a_daily",
+      "parameters": {
+        "symbol": "sz000001",
+        "start_date": "20241201",
+        "end_date": "20241210"
+      },
+      "status": "✅可用",
+      "execution_time": 0.6683599948883057,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          7,
+          9
+        ],
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "amount",
+          "outstanding_share",
+          "turnover"
+        ],
+        "sample_data": [
+          {
+            "date": "2024-12-02",
+            "open": 11.39,
+            "high": 11.4,
+            "low": 11.31,
+            "close": 11.39,
+            "volume": 97543366.0,
+            "amount": 1108785597.0,
+            "outstanding_share": 19405617528.0,
+            "turnover": 0.0050265530514170195
+          },
+          {
+            "date": "2024-12-03",
+            "open": 11.37,
+            "high": 11.5,
+            "low": 11.35,
+            "close": 11.49,
+            "volume": 108255936.0,
+            "amount": 1236992678.0,
+            "outstanding_share": 19405617528.0,
+            "turnover": 0.005578587532388472
+          },
+          {
+            "date": "2024-12-04",
+            "open": 11.44,
+            "high": 11.53,
+            "low": 11.37,
+            "close": 11.46,
+            "volume": 100747059.0,
+            "amount": 1154623370.0,
+            "outstanding_share": 19405617528.0,
+            "turnover": 0.005191644061552484
+          }
+        ],
+        "quality_score": 80.0
+      },
+      "timestamp": "2025-12-13 01:37:41"
+    },
+    {
+      "interface_name": "个股信息查询",
+      "function_name": "stock_individual_info_em",
+      "parameters": {
+        "symbol": "000001"
+      },
+      "status": "✅可用",
+      "execution_time": 0.44161534309387207,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          9,
+          2
+        ],
+        "columns": [
+          "item",
+          "value"
+        ],
+        "sample_data": [
+          {
+            "item": "最新",
+            "value": 11.35
+          },
+          {
+            "item": "股票代码",
+            "value": "000001"
+          },
+          {
+            "item": "股票简称",
+            "value": "平安银行"
+          }
+        ],
+        "quality_score": 50.0
+      },
+      "timestamp": "2025-12-13 01:37:42"
+    },
+    {
+      "interface_name": "个股信息查询",
+      "function_name": "stock_individual_info_em",
+      "parameters": {
+        "symbol": "600036"
+      },
+      "status": "✅可用",
+      "execution_time": 0.11122632026672363,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          9,
+          2
+        ],
+        "columns": [
+          "item",
+          "value"
+        ],
+        "sample_data": [
+          {
+            "item": "最新",
+            "value": 41.74
+          },
+          {
+            "item": "股票代码",
+            "value": "600036"
+          },
+          {
+            "item": "股票简称",
+            "value": "招商银行"
+          }
+        ],
+        "quality_score": 50.0
+      },
+      "timestamp": "2025-12-13 01:37:43"
+    },
+    {
+      "interface_name": "指数日线数据",
+      "function_name": "stock_zh_index_daily",
+      "parameters": {
+        "symbol": "sh000001"
+      },
+      "status": "✅可用",
+      "execution_time": 0.3944723606109619,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          8542,
+          6
+        ],
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "date": "1990-12-19",
+            "open": 96.05,
+            "high": 99.98,
+            "low": 95.79,
+            "close": 99.98,
+            "volume": 126000
+          },
+          {
+            "date": "1990-12-20",
+            "open": 104.3,
+            "high": 104.39,
+            "low": 99.98,
+            "close": 104.39,
+            "volume": 19700
+          },
+          {
+            "date": "1990-12-21",
+            "open": 109.07,
+            "high": 109.13,
+            "low": 103.73,
+            "close": 109.13,
+            "volume": 2800
+          }
+        ],
+        "quality_score": 95.0
+      },
+      "timestamp": "2025-12-13 01:37:44"
+    },
+    {
+      "interface_name": "指数日线数据",
+      "function_name": "stock_zh_index_daily",
+      "parameters": {
+        "symbol": "sz399001"
+      },
+      "status": "✅可用",
+      "execution_time": 0.4277629852294922,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          8450,
+          6
+        ],
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "date": "1991-04-03",
+            "open": 988.05,
+            "high": 988.05,
+            "low": 988.05,
+            "close": 988.05,
+            "volume": 100
+          },
+          {
+            "date": "1991-04-04",
+            "open": 983.11,
+            "high": 983.11,
+            "low": 983.11,
+            "close": 983.11,
+            "volume": 52300
+          },
+          {
+            "date": "1991-04-05",
+            "open": 978.27,
+            "high": 978.27,
+            "low": 978.27,
+            "close": 978.27,
+            "volume": 10700
+          }
+        ],
+        "quality_score": 95.0
+      },
+      "timestamp": "2025-12-13 01:37:44"
+    },
+    {
+      "interface_name": "指数日线数据",
+      "function_name": "stock_zh_index_daily",
+      "parameters": {
+        "symbol": "sh000300"
+      },
+      "status": "✅可用",
+      "execution_time": 0.345106840133667,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          5809,
+          6
+        ],
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "sample_data": [
+          {
+            "date": "2002-01-04",
+            "open": 1316.455,
+            "high": 1316.455,
+            "low": 1316.455,
+            "close": 1316.455,
+            "volume": 0
+          },
+          {
+            "date": "2002-01-07",
+            "open": 1302.084,
+            "high": 1302.084,
+            "low": 1302.084,
+            "close": 1302.084,
+            "volume": 0
+          },
+          {
+            "date": "2002-01-08",
+            "open": 1292.714,
+            "high": 1292.714,
+            "low": 1292.714,
+            "close": 1292.714,
+            "volume": 0
+          }
+        ],
+        "quality_score": 95.0
+      },
+      "timestamp": "2025-12-13 01:37:45"
+    },
+    {
+      "interface_name": "全球期货实时数据",
+      "function_name": "futures_global_spot_em",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 6.097533702850342,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          620,
+          14
+        ],
+        "columns": [
+          "序号",
+          "代码",
+          "名称",
+          "最新价",
+          "涨跌额",
+          "涨跌幅",
+          "今开",
+          "最高",
+          "最低",
+          "昨结",
+          "成交量",
+          "买盘",
+          "卖盘",
+          "持仓量"
+        ],
+        "sample_data": [
+          {
+            "序号": 1,
+            "代码": "ZW28N",
+            "名称": "小麦2807",
+            "最新价": 621.0,
+            "涨跌额": 0.0,
+            "涨跌幅": 0.0,
+            "今开": 621.0,
+            "最高": 621.0,
+            "最低": 621.0,
+            "昨结": 621.0,
+            "成交量": 2,
+            "买盘": 2,
+            "卖盘": 0,
+            "持仓量": 0
+          },
+          {
+            "序号": 2,
+            "代码": "ZW28K",
+            "名称": "小麦2805",
+            "最新价": NaN,
+            "涨跌额": NaN,
+            "涨跌幅": NaN,
+            "今开": NaN,
+            "最高": NaN,
+            "最低": NaN,
+            "昨结": 626.75,
+            "成交量": 0,
+            "买盘": 0,
+            "卖盘": 0,
+            "持仓量": 0
+          },
+          {
+            "序号": 3,
+            "代码": "ZW28H",
+            "名称": "小麦2803",
+            "最新价": NaN,
+            "涨跌额": NaN,
+            "涨跌幅": NaN,
+            "今开": NaN,
+            "最高": NaN,
+            "最低": NaN,
+            "昨结": 623.5,
+            "成交量": 0,
+            "买盘": 0,
+            "卖盘": 0,
+            "持仓量": 0
+          }
+        ],
+        "quality_score": 81.33064516129032
+      },
+      "timestamp": "2025-12-13 01:37:52"
+    },
+    {
+      "interface_name": "期货日线数据",
+      "function_name": "futures_zh_daily_sina",
+      "parameters": {
+        "symbol": "IF0"
+      },
+      "status": "✅可用",
+      "execution_time": 0.8532330989837646,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          2162,
+          8
+        ],
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "hold",
+          "settle"
+        ],
+        "sample_data": [
+          {
+            "date": "2017-01-17",
+            "open": 3308.6,
+            "high": 3326.0,
+            "low": 3291.4,
+            "close": 3315.4,
+            "volume": 10767,
+            "hold": 0,
+            "settle": 0.0
+          },
+          {
+            "date": "2017-01-18",
+            "open": 3315.2,
+            "high": 3358.2,
+            "low": 3310.2,
+            "close": 3345.0,
+            "volume": 9632,
+            "hold": 0,
+            "settle": 0.0
+          },
+          {
+            "date": "2017-01-19",
+            "open": 3335.4,
+            "high": 3350.2,
+            "low": 3320.0,
+            "close": 3326.0,
+            "volume": 7728,
+            "hold": 0,
+            "settle": 0.0
+          }
+        ],
+        "quality_score": 95.0
+      },
+      "timestamp": "2025-12-13 01:37:53"
+    },
+    {
+      "interface_name": "期货现货数据",
+      "function_name": "futures_zh_spot",
+      "parameters": {
+        "symbol": "CU"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.6812975406646729,
+      "analysis": {
+        "success": false,
+        "error": "ValueError: Length mismatch: Expected axis has 1 elements, new values have 44 elements",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:37:54"
+    },
+    {
+      "interface_name": "期货现货数据",
+      "function_name": "futures_zh_spot",
+      "parameters": {
+        "symbol": "AL"
+      },
+      "status": "❌不可用",
+      "execution_time": 0.04592323303222656,
+      "analysis": {
+        "success": false,
+        "error": "ValueError: Length mismatch: Expected axis has 1 elements, new values have 44 elements",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:37:55"
+    },
+    {
+      "interface_name": "ETF实时数据",
+      "function_name": "fund_etf_spot_em",
+      "parameters": {},
+      "status": "❌不可用",
+      "execution_time": 0.6193292140960693,
+      "analysis": {
+        "success": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:37:56"
+    },
+    {
+      "interface_name": "基金持仓数据",
+      "function_name": "fund_portfolio_hold_em",
+      "parameters": {
+        "symbol": "000001"
+      },
+      "status": "✅可用",
+      "execution_time": 1.4643099308013916,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          369,
+          7
+        ],
+        "columns": [
+          "序号",
+          "股票代码",
+          "股票名称",
+          "占净值比例",
+          "持股数",
+          "持仓市值",
+          "季度"
+        ],
+        "sample_data": [
+          {
+            "序号": 1,
+            "股票代码": "002025",
+            "股票名称": "航天电器",
+            "占净值比例": 3.46,
+            "持股数": 209.92,
+            "持仓市值": 7947.67,
+            "季度": "2024年1季度股票投资明细"
+          },
+          {
+            "序号": 2,
+            "股票代码": "600862",
+            "股票名称": "中航高科",
+            "占净值比例": 3.24,
+            "持股数": 380.43,
+            "持仓市值": 7441.16,
+            "季度": "2024年1季度股票投资明细"
+          },
+          {
+            "序号": 3,
+            "股票代码": "600941",
+            "股票名称": "中国移动",
+            "占净值比例": 2.86,
+            "持股数": 62.11,
+            "持仓市值": 6568.75,
+            "季度": "2024年1季度股票投资明细"
+          }
+        ],
+        "quality_score": 80.0
+      },
+      "timestamp": "2025-12-13 01:37:58"
+    },
+    {
+      "interface_name": "开放式基金信息",
+      "function_name": "fund_open_fund_info_em",
+      "parameters": {
+        "symbol": "000001"
+      },
+      "status": "✅可用",
+      "execution_time": 5.228673696517944,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          5823,
+          3
+        ],
+        "columns": [
+          "净值日期",
+          "单位净值",
+          "日增长率"
+        ],
+        "sample_data": [
+          {
+            "净值日期": "2001-12-18",
+            "单位净值": 1.0,
+            "日增长率": 0.0
+          },
+          {
+            "净值日期": "2001-12-21",
+            "单位净值": 1.0,
+            "日增长率": 0.0
+          },
+          {
+            "净值日期": "2001-12-28",
+            "单位净值": 1.0,
+            "日增长率": 0.0
+          }
+        ],
+        "quality_score": 85.0
+      },
+      "timestamp": "2025-12-13 01:38:04"
+    },
+    {
+      "interface_name": "中国CPI数据",
+      "function_name": "macro_china_cpi",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 0.9004569053649902,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          215,
+          13
+        ],
+        "columns": [
+          "月份",
+          "全国-当月",
+          "全国-同比增长",
+          "全国-环比增长",
+          "全国-累计",
+          "城市-当月",
+          "城市-同比增长",
+          "城市-环比增长",
+          "城市-累计",
+          "农村-当月",
+          "农村-同比增长",
+          "农村-环比增长",
+          "农村-累计"
+        ],
+        "sample_data": [
+          {
+            "月份": "2025年11月份",
+            "全国-当月": 100.7,
+            "全国-同比增长": 0.7,
+            "全国-环比增长": -0.1,
+            "全国-累计": 100.0,
+            "城市-当月": 100.7,
+            "城市-同比增长": 0.7,
+            "城市-环比增长": -0.1,
+            "城市-累计": 100.0,
+            "农村-当月": 100.4,
+            "农村-同比增长": 0.4,
+            "农村-环比增长": 0.0,
+            "农村-累计": 99.7
+          },
+          {
+            "月份": "2025年10月份",
+            "全国-当月": 100.2,
+            "全国-同比增长": 0.2,
+            "全国-环比增长": 0.2,
+            "全国-累计": 99.9,
+            "城市-当月": 100.3,
+            "城市-同比增长": 0.3,
+            "城市-环比增长": 0.2,
+            "城市-累计": 100.0,
+            "农村-当月": 99.8,
+            "农村-同比增长": -0.2,
+            "农村-环比增长": 0.1,
+            "农村-累计": 99.7
+          },
+          {
+            "月份": "2025年09月份",
+            "全国-当月": 99.7,
+            "全国-同比增长": -0.3,
+            "全国-环比增长": 0.1,
+            "全国-累计": 99.9,
+            "城市-当月": 99.8,
+            "城市-同比增长": -0.2,
+            "城市-环比增长": 0.0,
+            "城市-累计": 99.9,
+            "农村-当月": 99.5,
+            "农村-同比增长": -0.5,
+            "农村-环比增长": 0.2,
+            "农村-累计": 99.7
+          }
+        ],
+        "quality_score": 85.0
+      },
+      "timestamp": "2025-12-13 01:38:05"
+    },
+    {
+      "interface_name": "中国GDP数据",
+      "function_name": "macro_china_gdp",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 0.15878582000732422,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          79,
+          9
+        ],
+        "columns": [
+          "季度",
+          "国内生产总值-绝对值",
+          "国内生产总值-同比增长",
+          "第一产业-绝对值",
+          "第一产业-同比增长",
+          "第二产业-绝对值",
+          "第二产业-同比增长",
+          "第三产业-绝对值",
+          "第三产业-同比增长"
+        ],
+        "sample_data": [
+          {
+            "季度": "2025年第1-3季度",
+            "国内生产总值-绝对值": 1015036.1,
+            "国内生产总值-同比增长": 5.2,
+            "第一产业-绝对值": 58060.8,
+            "第一产业-同比增长": 3.8,
+            "第二产业-绝对值": 364020.0,
+            "第二产业-同比增长": 4.9,
+            "第三产业-绝对值": 592955.2,
+            "第三产业-同比增长": 5.4
+          },
+          {
+            "季度": "2025年第1-2季度",
+            "国内生产总值-绝对值": 660535.8,
+            "国内生产总值-同比增长": 5.3,
+            "第一产业-绝对值": 31171.8,
+            "第一产业-同比增长": 3.7,
+            "第二产业-绝对值": 239050.2,
+            "第二产业-同比增长": 5.3,
+            "第三产业-绝对值": 390313.8,
+            "第三产业-同比增长": 5.5
+          },
+          {
+            "季度": "2025年第1季度",
+            "国内生产总值-绝对值": 318758.0,
+            "国内生产总值-同比增长": 5.4,
+            "第一产业-绝对值": 11712.8,
+            "第一产业-同比增长": 3.5,
+            "第二产业-绝对值": 111902.9,
+            "第二产业-同比增长": 5.9,
+            "第三产业-绝对值": 195142.3,
+            "第三产业-同比增长": 5.3
+          }
+        ],
+        "quality_score": 75.0
+      },
+      "timestamp": "2025-12-13 01:38:06"
+    },
+    {
+      "interface_name": "中国M2数据",
+      "function_name": "macro_china_m2",
+      "parameters": {},
+      "status": "❌不可用",
+      "execution_time": 1.2636184692382812e-05,
+      "analysis": {
+        "success": false,
+        "error": "AttributeError: module 'akshare' has no attribute 'macro_china_m2'",
+        "data_type": null,
+        "shape": null,
+        "columns": null,
+        "sample_data": null,
+        "quality_score": 0
+      },
+      "timestamp": "2025-12-13 01:38:06"
+    },
+    {
+      "interface_name": "中国PMI数据",
+      "function_name": "macro_china_pmi",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 0.18060636520385742,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          215,
+          5
+        ],
+        "columns": [
+          "月份",
+          "制造业-指数",
+          "制造业-同比增长",
+          "非制造业-指数",
+          "非制造业-同比增长"
+        ],
+        "sample_data": [
+          {
+            "月份": "2025年11月份",
+            "制造业-指数": 49.2,
+            "制造业-同比增长": -2.18687873,
+            "非制造业-指数": 49.5,
+            "非制造业-同比增长": -1.0
+          },
+          {
+            "月份": "2025年10月份",
+            "制造业-指数": 49.0,
+            "制造业-同比增长": -2.19560878,
+            "非制造业-指数": 50.1,
+            "非制造业-同比增长": -0.19920319
+          },
+          {
+            "月份": "2025年09月份",
+            "制造业-指数": 49.8,
+            "制造业-同比增长": 0.0,
+            "非制造业-指数": 50.0,
+            "非制造业-同比增长": 0.0
+          }
+        ],
+        "quality_score": 80.0
+      },
+      "timestamp": "2025-12-13 01:38:07"
+    },
+    {
+      "interface_name": "中国PPI数据",
+      "function_name": "macro_china_ppi",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 0.18076705932617188,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          239,
+          4
+        ],
+        "columns": [
+          "月份",
+          "当月",
+          "当月同比增长",
+          "累计"
+        ],
+        "sample_data": [
+          {
+            "月份": "2025年11月份",
+            "当月": 97.8,
+            "当月同比增长": -2.2,
+            "累计": 97.3
+          },
+          {
+            "月份": "2025年10月份",
+            "当月": 97.9,
+            "当月同比增长": -2.1,
+            "累计": 97.3
+          },
+          {
+            "月份": "2025年09月份",
+            "当月": 97.7,
+            "当月同比增长": -2.3,
+            "累计": 97.2
+          }
+        ],
+        "quality_score": 75.0
+      },
+      "timestamp": "2025-12-13 01:38:08"
+    },
+    {
+      "interface_name": "交易日历数据",
+      "function_name": "tool_trade_date_hist_sina",
+      "parameters": {},
+      "status": "✅可用",
+      "execution_time": 0.12671399116516113,
+      "analysis": {
+        "success": true,
+        "error": null,
+        "data_type": "DataFrame",
+        "shape": [
+          8555,
+          1
+        ],
+        "columns": [
+          "trade_date"
+        ],
+        "sample_data": [
+          {
+            "trade_date": "1990-12-19"
+          },
+          {
+            "trade_date": "1990-12-20"
+          },
+          {
+            "trade_date": "1990-12-21"
+          }
+        ],
+        "quality_score": 75.0
+      },
+      "timestamp": "2025-12-13 01:38:08"
+    }
+  ]
+}

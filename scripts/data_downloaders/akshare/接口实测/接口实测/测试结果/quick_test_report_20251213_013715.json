@@ -1,0 +1,93 @@
+{
+  "test_time": "2025-12-13T01:37:07.694029",
+  "duration_seconds": 8.002811,
+  "summary": {
+    "total_tests": 9,
+    "successful_tests": 0,
+    "failed_tests": 9,
+    "success_rate": 0.0
+  },
+  "results": [
+    {
+      "name": "A股实时行情(东财)",
+      "function": "stock_zh_a_spot_em",
+      "priority": "high",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:07"
+    },
+    {
+      "name": "A股历史数据",
+      "function": "stock_zh_a_hist",
+      "priority": "high",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:08"
+    },
+    {
+      "name": "指数日线数据",
+      "function": "stock_zh_index_daily",
+      "priority": "high",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:09"
+    },
+    {
+      "name": "个股信息",
+      "function": "stock_individual_info_em",
+      "priority": "medium",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:10"
+    },
+    {
+      "name": "中国CPI数据",
+      "function": "macro_china_cpi",
+      "priority": "medium",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:11"
+    },
+    {
+      "name": "中国GDP数据",
+      "function": "macro_china_gdp",
+      "priority": "medium",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:12"
+    },
+    {
+      "name": "期货日线数据",
+      "function": "futures_zh_daily_sina",
+      "priority": "low",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:13"
+    },
+    {
+      "name": "ETF实时数据",
+      "function": "fund_etf_spot_em",
+      "priority": "low",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:14"
+    },
+    {
+      "name": "交易日历",
+      "function": "tool_trade_date_hist_sina",
+      "priority": "medium",
+      "success": false,
+      "execution_time": 0,
+      "data_info": null,
+      "timestamp": "2025-12-13 01:37:15"
+    }
+  ]
+}
